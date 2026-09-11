@@ -9,6 +9,13 @@ print(f"***{PROJECT_NAME} BACKEND STARTS ***")
 logger=logging.getLogger("uvicorn")
 logger.warning(os.getcwd())
 
+
+#=================================================#
+#              DATABASE CONNECTION                #
+#=================================================#
+
+
+
 #=================================================#
 #                BACKEND SERVER                   #
 #=================================================#
