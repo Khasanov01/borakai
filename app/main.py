@@ -1,7 +1,10 @@
 from dotenv import load_dotenv
 from fastapi import FastAPI
+from prisma import Prisma
+from contextlib import asynccontextmanager
 import os
 import logging 
+
 
 load_dotenv()
 PROJECT_NAME=os.getenv("PROJECT_NAME")
@@ -13,14 +16,25 @@ logger.warning(os.getcwd())
 #=================================================#
 #              DATABASE CONNECTION                #
 #=================================================#
+db=Prisma()
 
+@asynccontextmanager
+async def lifespan():
+    #startup
+    await db.connect()
+    logger.info("Databse connected successfully!")
 
+    yield
+    #warning
+    await db.disconnect()
+    logger.warning("Database disconnected successfully!")
 
 #=================================================#
 #                BACKEND SERVER                   #
 #=================================================#
 
-app=FastAPI(title="Borakai FastAPI")
+
+app=FastAPI(title="Borakai FastAPI", lifespan=lifespan)
 
 @app.get("/")
 async def getHello():
