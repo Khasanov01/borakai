@@ -8,11 +8,11 @@ generator client {
   interface="asyncio"
 }
 
-model Test {
+model Practice {
    id   String  @id @default(uuid())  
    name   String?
    student String
    location String
 
-   @@map("tests")
+   @@map("practice")
 }
