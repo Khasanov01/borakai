@@ -40,3 +40,11 @@ app=FastAPI(title="Borakai FastAPI", lifespan=lifespan)
 @app.get("/")
 async def getHello():
     return "say hello"
+
+
+@app.get("/practice")
+async def getPractice():
+    response = await db.practice.find_many(
+        where={}
+    )
+    return response
