@@ -10,7 +10,7 @@ load_dotenv()
 PROJECT_NAME=os.getenv("PROJECT_NAME")
 print(f"***{PROJECT_NAME} BACKEND STARTS ***")
 logger=logging.getLogger("uvicorn")
-logger.warning(os.getcwd())
+logger.info(os.getcwd())
 
 
 #=================================================#
@@ -19,13 +19,14 @@ logger.warning(os.getcwd())
 db=Prisma()
 
 @asynccontextmanager
-async def lifespan():
+async def lifespan(app : FastAPI):
     #startup
     await db.connect()
     logger.info("Databse connected successfully!")
 
     yield
-    #warning
+
+    #shutdown
     await db.disconnect()
     logger.warning("Database disconnected successfully!")
 

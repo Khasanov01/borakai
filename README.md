@@ -28,6 +28,16 @@ conda deactivate
 pip install -r requirements.txt
 pip freeze > requirements.txt
 ```
+- Migrate Prisma before running server
+```
+prisma generate
+
+for development
+prisma migrate dev
+
+for production
+prisma migrate deploy
+```
 
 - Install and Run Project
 
