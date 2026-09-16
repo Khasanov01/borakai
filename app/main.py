@@ -51,8 +51,8 @@ app.add_middleware(
      allow_headers=["*"],
 )
 # (3) ROUTERS
-app.include_router(router_admin)
-app.include_router(router)
+app.include_router(router_admin)    #BSSR(JTE)
+app.include_router(router)       #SPA(REACT)
 # (4) HEALTHCHECK
 
 
