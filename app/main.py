@@ -2,6 +2,8 @@ from dotenv import load_dotenv
 from fastapi import FastAPI
 from fastapi.staticfiles import StaticFiles
 from fastapi.middleware.cors import CORSMiddleware
+from app.router_admin import router_admin
+from app.router import router
 from prisma import Prisma
 from contextlib import asynccontextmanager
 import os
@@ -49,7 +51,8 @@ app.add_middleware(
      allow_headers=["*"],
 )
 # (3) ROUTERS
-
+app.include_router(router_admin)
+app.include_router(router)
 # (4) HEALTHCHECK
 
 
