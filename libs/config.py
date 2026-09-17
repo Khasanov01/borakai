@@ -1,0 +1,2 @@
+AUTH_TIMER=24
+UPLOAD_DIR="media"
