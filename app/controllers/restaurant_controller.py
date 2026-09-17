@@ -1,7 +1,7 @@
 from fastapi import Request, Response
 from fastapi.templating import Jinja2Templates
 from app.services.member_service import MemberService
-from libs.utils.custom_log import LOGGER
+from libs.utils import LOGGER
 # RESTAURANT CONTROLLER
 
 class RestaurantController:
