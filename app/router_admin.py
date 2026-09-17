@@ -14,6 +14,8 @@ async def test() -> dict:
 router_admin.add_api_route(
     path="/", endpoint=restaurant_controller.go_home, methods=["GET"], response_class=Response)
 
+router_admin.add_api_route(
+    path="/user/all", endpoint=restaurant_controller.get_users, methods=["GET"], response_class=Response)
 
 """
 Response (Rest API): JSONResponse, PydanticDTO

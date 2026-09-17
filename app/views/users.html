@@ -1,0 +1,16 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Borakai Admin</title>
+</head>
+<body>
+    <h1>This is Users Page</h1>
+    <ol>
+        {% for user in users %} 
+        <li> {{user.name}} is {{user.age}} years old</li> 
+        {% endfor %}
+    </ol>
+</body>
+</html>
