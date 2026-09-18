@@ -1,16 +1,14 @@
-from fastapi import HTTPException, status
 from libs.utils import DETAIL
+from prisma import Prisma
 #  MEMBER SERVICE MODULE
 
 class MemberService:
-     def __init__(self):
-          pass
+     def __init__(self, db: Prisma):
+          self.prisma=db
      
      async def get_users(self)-> list:
           
           #imagine database fails
-          users=None
-          if not users:
-               raise HTTPException(
-                    status_code=status.HTTP_404_NOT_FOUND, detail=DETAIL.NO_DATA_FOUND)
+          users= await self.prisma.member.find_many(where={})
+          
           return users

@@ -2,10 +2,10 @@ from dotenv import load_dotenv
 from fastapi import FastAPI
 from fastapi.staticfiles import StaticFiles
 from fastapi.middleware.cors import CORSMiddleware
+from contextlib import asynccontextmanager
+from app.prisma.client import db
 from app.router_admin import router_admin
 from app.router import router
-from prisma import Prisma
-from contextlib import asynccontextmanager
 import os
 import logging
 
@@ -20,7 +20,7 @@ logger.info(os.getcwd())
 # =================================================#
 #              DATABASE CONNECTION                #
 # =================================================#
-db = Prisma()
+
 
 
 @asynccontextmanager
