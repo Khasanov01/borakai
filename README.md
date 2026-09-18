@@ -30,13 +30,13 @@ pip freeze > requirements.txt
 ```
 - Migrate Prisma before running server
 ```
-prisma generate
+prisma generate  --schema=app/prisma/schema.prisma
 
 for development
-prisma migrate dev
+prisma migrate dev  --schema=app/prisma/schema.prisma
 
 for production
-prisma migrate deploy
+prisma migrate deploy   --schema=app/prisma/schema.prisma
 ```
 
 - Install and Run Project

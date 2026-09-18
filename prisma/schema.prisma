@@ -8,6 +8,38 @@ generator client {
   interface="asyncio"
 }
 
+
+// ENUMS
+enum MemberType {
+  USER
+  RESTAURANT
+}
+
+enum MemberStatus {
+  ACTIVE
+  BLOCK
+  DELETE
+}
+
+// Member Schema Model
+model Member {
+  id              String       @id @default(uuid())
+  member_type     MemberType   @default(USER)
+  member_status   MemberStatus @default(ACTIVE)
+  member_nick     String       @unique
+  member_phone    String       @unique
+  member_password String
+  member_points   Int          @default(0)
+  member_image    String?
+  member_address  String?
+  member_desc     String?
+  created_at      DateTime     @default(now())
+  updated_at      DateTime     @updatedAt
+
+  @@map("member")
+}
+
+//Practice schema model
 model Practice {
    id   String  @id @default(uuid())  
    name   String?
