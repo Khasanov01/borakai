@@ -4,13 +4,23 @@ Develop AI Python Fullstack Borakai Project
 
 # Introduction & Learning Path
 - Design Pattern: Middleware, Decorator and Dependency Injection Pattern
-- Install conda and create virtual  environment
 - Environment Variable
+
 - Prisma ORM and Database Connection
 - Backnd Server four Sections
+
 - Build router and Member Controller(MVC)
-- Create schema models(MVC)
+- Practice Router and member MVC
+
 - Project standard integrations
+- Create Member schema models(MVC)
+
+- Develop login and signup process
+- Authentication, authorization and web service
+
+- Build session authorization and verify authorization
+- Integrate admin frontend source
+
 - ...
 
 ## Project Run Sources
