@@ -12,10 +12,20 @@ async def test() -> dict:
 #MEMBER MVC
 
 router_admin.add_api_route(
-    path="/", endpoint=restaurant_controller.go_home, methods=["GET"], response_class=Response)
+    "/", restaurant_controller.go_home, methods=["GET"], response_class=Response)
 
 router_admin.add_api_route(
-    path="/user/all", endpoint=restaurant_controller.get_users, methods=["GET"], response_class=Response)
+    "/signup", restaurant_controller.get_signup, methods=["GET"], response_class=Response
+)
+
+router_admin.add_api_route(
+    "/login", restaurant_controller.get_login, methods=["GET"], response_class=Response
+)
+
+
+
+router_admin.add_api_route(
+    "/user/all", restaurant_controller.get_users, methods=["GET"], response_class=Response)
 
 """
 Response (Rest API): JSONResponse, PydanticDTO

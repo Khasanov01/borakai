@@ -13,8 +13,25 @@ class RestaurantController:
      
      def go_home(self, request:Request, response : Response):
           LOGGER.info("go_home", tag="GET")
-          return self.templates.TemplateResponse(request=request, name="home.html", status_code=status.HTTP_200_OK)
+          return self.templates.TemplateResponse(
+               request=request, 
+               name="home.html",
+                 status_code=status.HTTP_200_OK)
      
+     def get_signup(self, request:Request, response : Response):
+          LOGGER.info("get_signup", tag="GET")
+          return self.templates.TemplateResponse(
+               request=request, 
+               name="signup.html", 
+               status_code=status.HTTP_200_OK)
+     
+     def get_login(self, request:Request, response : Response):
+          LOGGER.info("get_login", tag="GET")
+          return self.templates.TemplateResponse(
+               request=request, 
+               name="login.html", 
+               status_code=status.HTTP_200_OK)
+
      async def get_users(
                self, request : Request, response : Response, db: Prisma = Depends(get_prisma)
                          )-> Response:
@@ -25,4 +42,7 @@ class RestaurantController:
           print("users", users)
 
           return self.templates.TemplateResponse(
-               request=request, name="users.html", context={"users": users}, status_code=status.HTTP_200_OK )
+               request=request, 
+               name="users.html",
+                 context={"users": users}, 
+                 status_code=status.HTTP_200_OK )
