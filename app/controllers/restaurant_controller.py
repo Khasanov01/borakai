@@ -25,6 +25,10 @@ class RestaurantController:
                name="signup.html", 
                status_code=status.HTTP_200_OK)
      
+     def process_signup(self, request:Request, response : Response):
+          LOGGER.info("process_signup", tag="POST")
+          pass
+     
      def get_login(self, request:Request, response : Response):
           LOGGER.info("get_login", tag="GET")
           return self.templates.TemplateResponse(
