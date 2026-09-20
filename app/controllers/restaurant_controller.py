@@ -1,6 +1,7 @@
-from fastapi import status, Request, Response, Depends
+from fastapi import status, Request, Response, Depends, Form, UploadFile, File
 from fastapi.templating import Jinja2Templates
 from prisma import Prisma
+from prisma.enums import MemberType
 from app.prisma.client import get_prisma
 from app.services.member_service import MemberService
 from libs.utils import LOGGER
@@ -25,9 +26,22 @@ class RestaurantController:
                name="signup.html", 
                status_code=status.HTTP_200_OK)
      
-     def process_signup(self, request:Request, response : Response):
+     async def process_signup(self, request:Request, response : Response, db: Prisma = Depends(get_prisma),
+                        member_nick: str=Form(...), member_phone: str=Form(...),
+                        member_password: str=Form(...),
+                        image: UploadFile = File(...)
+                        )-> Response:
           LOGGER.info("process_signup", tag="POST")
-          pass
+          
+          input_data={
+               "member_nick": member_nick, "member_phone":member_phone,
+               "member_password": member_password, "member_type":MemberType.RESTAURANT
+               }
+          print("input_data", input_data)
+          print("image", image)
+          
+          member_service=MemberService(db)
+          result = await member_service.process_signup(input_data, image) #CALL
      
      def get_login(self, request:Request, response : Response):
           LOGGER.info("get_login", tag="GET")

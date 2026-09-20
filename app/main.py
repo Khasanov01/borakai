@@ -42,6 +42,8 @@ async def lifespan(app: FastAPI):
 # (1) ENTRANCE
 app = FastAPI(title="Borakai FastAPI", lifespan=lifespan)
 app.mount("/static", StaticFiles(directory="static"), name="static")
+app.mount("/media", StaticFiles(directory="media"), name="media")
+
 # (2) MIDDLEWARE
 app.add_middleware(
      CORSMiddleware,
