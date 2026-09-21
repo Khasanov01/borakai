@@ -1,5 +1,6 @@
 from fastapi import status, Request, Response, Depends, Form, UploadFile, File
 from fastapi.templating import Jinja2Templates
+from fastapi.responses import HTMLResponse
 from prisma import Prisma
 from prisma.enums import MemberType
 from app.prisma.client import get_prisma
@@ -31,18 +32,34 @@ class RestaurantController:
                         member_password: str=Form(...),
                         image: UploadFile = File(...)
                         )-> Response:
-          LOGGER.info("process_signup", tag="POST")
+          try:
+               LOGGER.info("process_signup", tag="POST")
           
-          input_data={
-               "member_nick": member_nick, "member_phone":member_phone,
-               "member_password": member_password, "member_type":MemberType.RESTAURANT
-               }
-          print("input_data", input_data)
-          print("image", image)
+               input_data={
+                     "member_nick": member_nick, "member_phone":member_phone,
+                    "member_password": member_password, "member_type":MemberType.RESTAURANT
+                     }
+               print("input_data", input_data)
+               print("image", image)
           
-          member_service=MemberService(db)
-          result = await member_service.process_signup(input_data, image) #CALL
+               member_service=MemberService(db)
+               result = await member_service.process_signup(input_data, image) #CALL
      
+               # generate credentials
+               response.status_code=status.HTTP_303_SEE_OTHER
+               response.headers["Location"]= "/admin"
+
+          except Exception as err:
+               message=str(err)
+               return HTMLResponse(
+                    content=f"""<script>alert("{message}");
+                    window.location.replace('/admin/signup');</script>"""
+               )
+
+
+
+          
+
      def get_login(self, request:Request, response : Response):
           LOGGER.info("get_login", tag="GET")
           return self.templates.TemplateResponse(

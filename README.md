@@ -15,12 +15,13 @@ Develop AI Python Fullstack Borakai Project
 - Project standard integrations
 - Create Member schema models(MVC)
 
-- Develop login and signup process
-- Authentication, authorization and web service
+- Develop Restaurant Signup process
+- Develop Restaurant Login process
 
+- Authentication, authorization and web server
 - Build session authorization and verify authorization
-- Integrate admin frontend source
 
+- Integrate admin frontend source
 - ...
 
 ## Project Run Sources

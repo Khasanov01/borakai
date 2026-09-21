@@ -2,6 +2,7 @@ from fastapi import HTTPException, status
 from libs.utils import DETAIL, UPLOADER
 from prisma.enums import MemberType
 from prisma import Prisma
+import bcrypt
 #  MEMBER SERVICE MODULE
 
 class MemberService:
@@ -20,10 +21,27 @@ class MemberService:
 
           #2 Upload image
           print("image:", image)
-          await UPLOADER(image, "members")
+          image_path = await UPLOADER(image, "members")
+          print("image_path:", image_path)
+          input_data["member_image"]=image_path
+
           #3 Hash password
+          password=input_data.get("member_password")
+          print("password:", password)
+          
+          salt=bcrypt.gensalt()
+          print("salt", salt)
+          encoded_password=password.encode()
+          hashed_password=bcrypt.hashpw(encoded_password, salt).decode()
+          input_data["member_password"]=hashed_password
+          print("hashed_password:", hashed_password)
+          
           #4 Create restaurant
-          pass
+          response_restaurant = await self.prisma.member.create(data=input_data)
+          restaurant= dict(response_restaurant)
+          restaurant.pop("member_password")
+
+          return restaurant
 
      async def get_users(self)-> list:
           users= await self.prisma.member.find_many(where={})

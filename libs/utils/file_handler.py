@@ -26,13 +26,13 @@ async def UPLOADER(file : UploadFile, folder : str)-> str:
       extension=os.path.splitext(file.filename)[1].lower()
       random_name=uuid.uuid4()
       filename=f"{random_name}{extension}"
-      print("random_name", random_name)
-      print("filename:", filename)
+      
+      
       #step 5 : save image file on server
       file_path= os.path.join(target_dir, filename)
       with open(file_path, "wb") as buffer:
          shutil.copyfileobj(file.file, buffer)          
       image_path= file_path.replace("\\", "/")
-      print("image_path:", image_path)
+      
 
       return image_path
