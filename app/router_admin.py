@@ -23,6 +23,11 @@ router_admin.add_api_route(
 )
 
 router_admin.add_api_route(
+    "/login", restaurant_controller.process_login, methods=["POST"], response_class=Response
+)
+
+
+router_admin.add_api_route(
     "/login", restaurant_controller.get_login, methods=["GET"], response_class=Response
 )
 

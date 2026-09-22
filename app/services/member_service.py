@@ -42,6 +42,33 @@ class MemberService:
           restaurant.pop("member_password")
 
           return restaurant
+     
+     async def process_login(self, input_data)-> dict:
+          
+          (member_nick, member_password)=input_data
+
+          #1 Check restaurant existence
+          response = await self.prisma.member.find_first(
+               where={"member_nick": member_nick}
+          )
+          if not response:
+               raise HTTPException(
+                    status_code=status.HTTP_404_NOT_FOUND, detail= DETAIL.NO_DATA_FOUND
+               )
+          member_data=dict(response)
+          
+          #2 Password validation
+
+          hashed_password= member_data.get("member_password")
+          print("hashed_password:", hashed_password)
+          is_match=bcrypt.checkpw(
+               member_password.encode(), hashed_password.encode())
+          if not is_match:
+               raise HTTPException(
+                    status_code=status.HTTP_401_UNAUTHORIZED, detail = DETAIL.WRONG_PASSWORD
+               )
+          member_data.pop("member_password")
+          
 
      async def get_users(self)-> list:
           users= await self.prisma.member.find_many(where={})

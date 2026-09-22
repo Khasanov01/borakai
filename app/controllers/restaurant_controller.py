@@ -45,7 +45,7 @@ class RestaurantController:
                member_service=MemberService(db)
                result = await member_service.process_signup(input_data, image) #CALL
      
-               # generate credentials
+               # generate Authorization & Authentication
                response.status_code=status.HTTP_303_SEE_OTHER
                response.headers["Location"]= "/admin"
 
@@ -66,6 +66,38 @@ class RestaurantController:
                request=request, 
                name="login.html", 
                status_code=status.HTTP_200_OK)
+
+     async def process_login(
+          self, request:Request, response : Response, db: Prisma = Depends(get_prisma),
+          member_nick : str=Form(...), member_password : str=Form(...),
+                     )-> Response:
+                    
+                    try:
+                         LOGGER.info("process_login", tag="POST")
+                         
+                         
+
+                         input_data=(member_nick, member_password)
+                         print("input-data", input_data)
+
+                         
+                         member_service=MemberService(db)
+                         restaurant = await member_service.process_login(input_data)
+                         print("restaurant:", restaurant)
+                         
+                         # generate Authorization & Authentication
+                         response.status_code=status.HTTP_303_SEE_OTHER
+                         response.headers["Location"]= "/admin"
+
+                    except Exception as err:
+                         
+                         message=str(err)
+                         return HTMLResponse(
+                    content=f"""<script>alert("{message}");
+                    window.location.replace('/admin/login');</script>"""
+               )
+          
+          
 
      async def get_users(
                self, request : Request, response : Response, db: Prisma = Depends(get_prisma)
