@@ -31,6 +31,10 @@ router_admin.add_api_route(
     "/login", restaurant_controller.get_login, methods=["GET"], response_class=Response
 )
 
+router_admin.add_api_route(
+    "/check-me", restaurant_controller.check_auth_session, methods=["GET"], response_class=Response
+)
+
 
 
 router_admin.add_api_route(

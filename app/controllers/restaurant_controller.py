@@ -15,6 +15,7 @@ class RestaurantController:
      
      def go_home(self, request:Request, response : Response):
           LOGGER.info("go_home", tag="GET")
+          request.session["group"]="MIT"
           return self.templates.TemplateResponse(
                request=request, 
                name="home.html",
@@ -97,7 +98,14 @@ class RestaurantController:
                     window.location.replace('/admin/login');</script>"""
                )
           
-          
+     async def check_auth_session(
+               self, request: Request, response : Response
+      ) -> Response:
+           LOGGER.info("check_auth_session", tag="GET")
+
+           message=request.session.get("group")
+           return HTMLResponse(f"""<script>alert('{message}')</script>""")
+               
 
      async def get_users(
                self, request : Request, response : Response, db: Prisma = Depends(get_prisma)

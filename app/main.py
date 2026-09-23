@@ -2,12 +2,15 @@ from dotenv import load_dotenv
 from fastapi import FastAPI
 from fastapi.staticfiles import StaticFiles
 from fastapi.middleware.cors import CORSMiddleware
+from starlette.middleware.sessions import SessionMiddleware
 from contextlib import asynccontextmanager
 from app.prisma.client import db
 from app.router_admin import router_admin
 from app.router import router
 import os
 import logging
+
+from libs.config import AUTH_TIMER
 
 
 load_dotenv()
@@ -46,13 +49,19 @@ app.mount("/media", StaticFiles(directory="media"), name="media")
 
 # (2) MIDDLEWARE
 app.add_middleware(
+    SessionMiddleware,
+    secret_key=os.environ.get("SESSION_SECRET", "fallback-secret-key"),
+    max_age=AUTH_TIMER * 3600,
+    session_cookie="group"
+)
+app.add_middleware(
      CORSMiddleware,
      allow_origins=["*"],
      allow_credentials=True,
      allow_methods=["*"],
      allow_headers=["*"],
 )
-# (3) ROUTERS
+# (3) ROUTER
 app.include_router(router_admin)    #BSSR(JTE)
 app.include_router(router)       #SPA(REACT)
 # (4) HEALTHCHECK

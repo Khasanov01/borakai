@@ -68,6 +68,7 @@ class MemberService:
                     status_code=status.HTTP_401_UNAUTHORIZED, detail = DETAIL.WRONG_PASSWORD
                )
           member_data.pop("member_password")
+          return member_data
           
 
      async def get_users(self)-> list:
