@@ -52,7 +52,7 @@ app.add_middleware(
     SessionMiddleware,
     secret_key=os.environ.get("SESSION_SECRET", "fallback-secret-key"),
     max_age=AUTH_TIMER * 3600,
-    session_cookie="group"
+    session_cookie="sessionAuth"
 )
 app.add_middleware(
      CORSMiddleware,

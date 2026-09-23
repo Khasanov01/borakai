@@ -1,6 +1,7 @@
 from fastapi import status, Request, Response, Depends, Form, UploadFile, File
 from fastapi.templating import Jinja2Templates
 from fastapi.responses import HTMLResponse
+from fastapi.encoders import jsonable_encoder
 from prisma import Prisma
 from prisma.enums import MemberType
 from app.prisma.client import get_prisma
@@ -15,7 +16,6 @@ class RestaurantController:
      
      def go_home(self, request:Request, response : Response):
           LOGGER.info("go_home", tag="GET")
-          request.session["group"]="MIT"
           return self.templates.TemplateResponse(
                request=request, 
                name="home.html",
@@ -46,7 +46,8 @@ class RestaurantController:
                member_service=MemberService(db)
                result = await member_service.process_signup(input_data, image) #CALL
      
-               # generate Authorization & Authentication
+               encoded_result = jsonable_encoder(result)
+               request.session["sessionAuth"]=encoded_result
                response.status_code=status.HTTP_303_SEE_OTHER
                response.headers["Location"]= "/admin"
 
@@ -83,10 +84,11 @@ class RestaurantController:
 
                          
                          member_service=MemberService(db)
-                         restaurant = await member_service.process_login(input_data)
-                         print("restaurant:", restaurant)
+                         result = await member_service.process_login(input_data)
                          
-                         # generate Authorization & Authentication
+                         
+                         encoded_result = jsonable_encoder(result)
+                         request.session["sessionAuth"]=encoded_result
                          response.status_code=status.HTTP_303_SEE_OTHER
                          response.headers["Location"]= "/admin"
 
@@ -103,8 +105,8 @@ class RestaurantController:
       ) -> Response:
            LOGGER.info("check_auth_session", tag="GET")
 
-           message=request.session.get("group")
-           return HTMLResponse(f"""<script>alert('{message}')</script>""")
+           restaurant=request.session.get("group")
+           return HTMLResponse(f"""<script>alert('{restaurant["member_nick"]}')</script>""")
                
 
      async def get_users(
