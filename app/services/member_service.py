@@ -8,7 +8,15 @@ import bcrypt
 class MemberService:
      def __init__(self, db: Prisma):
           self.prisma=db
-     
+     """SPA"""
+     async def signup(self)-> dict:
+         return {"member_nick" : "david", "member_type": MemberType.USER}
+
+     async def login(self)-> dict:
+         return {"member_nick" : "david", "member_type": MemberType.USER}
+
+     """BSSR"""
+
      async def process_signup(self, input_data, image)-> dict:
           #1 Check restaurant existence
           response= await self.prisma.member.find_first(

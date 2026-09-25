@@ -1,9 +1,26 @@
-from fastapi import APIRouter
+from fastapi import APIRouter, Response
 from app.controllers.member_controller import MemberController
 
 router = APIRouter(tags=["Rest API backend"])
-
+member_controller=MemberController()
 
 @router.get("/test")
 async def test() -> dict:
     return {"message": "decorator based test Rest API"}
+
+# Member MVC
+router.add_api_route(
+    "/member/signup", member_controller.signup, methods=["POST"], response_model=dict
+)
+
+router.add_api_route(
+    "/member/login", member_controller.login, methods=["POST"], response_model=dict
+)
+
+router.add_api_route(
+    "/member/logout", member_controller.logout, methods=["POST"], response_model=bool
+)
+
+# Product MVC
+
+# Order MVC

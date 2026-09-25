@@ -46,7 +46,8 @@ class RestaurantController:
           
                member_service=MemberService(db)
                result = await member_service.process_signup(input_data, image) #CALL
-     
+               
+               #build session authorization
                encoded_result = jsonable_encoder(result)
                request.session["restaurant"]=encoded_result
                response.status_code=status.HTTP_303_SEE_OTHER
