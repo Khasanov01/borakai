@@ -6,6 +6,7 @@ from prisma import Prisma
 from prisma.enums import MemberType
 from app.prisma.client import get_prisma
 from app.services.member_service import MemberService
+from libs.middleware.authorization import verify_authorization
 from libs.utils import LOGGER
 # RESTAURANT CONTROLLER
 
@@ -107,7 +108,8 @@ class RestaurantController:
 
            restaurant=request.session.get("group")
            return HTMLResponse(f"""<script>alert('{restaurant["member_nick"]}')</script>""")
-               
+
+     @verify_authorization            
 
      async def get_users(
                self, request : Request, response : Response, db: Prisma = Depends(get_prisma)
