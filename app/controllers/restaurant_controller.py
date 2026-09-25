@@ -48,7 +48,7 @@ class RestaurantController:
                result = await member_service.process_signup(input_data, image) #CALL
      
                encoded_result = jsonable_encoder(result)
-               request.session["sessionAuth"]=encoded_result
+               request.session["restaurant"]=encoded_result
                response.status_code=status.HTTP_303_SEE_OTHER
                response.headers["Location"]= "/admin"
 
@@ -89,7 +89,7 @@ class RestaurantController:
                          
                          
                          encoded_result = jsonable_encoder(result)
-                         request.session["sessionAuth"]=encoded_result
+                         request.session["restaurant"]=encoded_result
                          response.status_code=status.HTTP_303_SEE_OTHER
                          response.headers["Location"]= "/admin"
 
@@ -101,12 +101,21 @@ class RestaurantController:
                     window.location.replace('/admin/login');</script>"""
                )
           
+     async def logout(self, request: Request, response : Response)-> Response:
+           LOGGER.info("logout", tag="GET")
+
+           request.session.clear()
+
+           response.status_code=status.HTTP_303_SEE_OTHER
+           response.headers["Location"]="/admin"
+           return response
+
      async def check_auth_session(
                self, request: Request, response : Response
       ) -> Response:
            LOGGER.info("check_auth_session", tag="GET")
 
-           restaurant=request.session.get("group")
+           restaurant=request.session.get("restaurant")
            return HTMLResponse(f"""<script>alert('{restaurant["member_nick"]}')</script>""")
 
      @verify_authorization            

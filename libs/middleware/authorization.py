@@ -6,11 +6,11 @@ from libs.utils import LOGGER, DETAIL
 
 # Authorization Middleware Decorator
 def verify_authorization(method):
-    @wraps[method]
+    @wraps(method)
     async def wrapper(self, request, **kwargs):
         LOGGER.info("===== VERIFY AUTHORIZATION=====")
 
-        print("session:", request.session)
+        print("sessionAuth", request.session)
         member = request.session.get("sessionAuth")
         if member and member.get("member_type") == MemberType.RESTAURANT:
             print(f"[AUTH] Restaurant {member.get('member_nick')}")
