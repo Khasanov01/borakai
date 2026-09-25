@@ -20,8 +20,19 @@ Develop AI Python Fullstack Borakai Project
 
 - Authentication, authorization and web server
 - Build session authorization and verify authorization
-
+- SPA login & signup api and EJS Frontend Standards
+- create prisma product schema model(MVC)
+- Build product MVC and develop create_new_product api
+- Product: develop update_chosen_product api
+- Product: develop get_all_products api
+- User: develop get_users api
+- User: develop update-chosen_user api
 - Integrate admin frontend source
+
+- EJS: develop login page business logic
+- EJS: develop signup page business logic
+- EJS: develop product page business logic
+- EJS: develop users page business logic
 - ...
 
 ## Project Run Sources
