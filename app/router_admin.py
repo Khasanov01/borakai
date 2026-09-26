@@ -1,9 +1,10 @@
 from fastapi import APIRouter, Response
 from app.controllers.restaurant_controller import RestaurantController
+from app.controllers.product_controller import ProductController
 
 router_admin=APIRouter(prefix="/admin", tags= ["ADMIN PROJECT"])
 restaurant_controller= RestaurantController()
-
+product_controller= ProductController()
 
 @router_admin.get("/test")
 async def test() -> dict:
@@ -44,9 +45,13 @@ router_admin.add_api_route(
 router_admin.add_api_route(
     "/user/all", restaurant_controller.get_users, methods=["GET"], response_class=Response)
 
+#PRODUCT MVC
+router_admin.add_api_route(
+    "/product/create", product_controller.create_new_product, methods=["POST"], response_class= Response
+)
+
 """
 Response (Rest API): JSONResponse, PydanticDTO
 Response (Traditional API): HTMLResponse, TemplateResponse, RedirectResponse
 """
 
-#PRODUCT MVC
