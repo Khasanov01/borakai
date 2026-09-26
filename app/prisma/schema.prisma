@@ -1,13 +1,12 @@
 datasource db {
   provider = "mysql"
-  url        = env("DATABASE_URL")
+  url      = env("DATABASE_URL")
 }
 
 generator client {
-  provider= "prisma-client-py"
-  interface="asyncio"
+  provider  = "prisma-client-py"
+  interface = "asyncio"
 }
-
 
 // ENUMS
 enum MemberType {
@@ -19,6 +18,35 @@ enum MemberStatus {
   ACTIVE
   BLOCK
   DELETE
+}
+
+enum ProductStatus {
+  PAUSE
+  PROCESS
+  DELETE
+}
+
+enum ProductCollection {
+  DISH
+  SALAD
+  DESSERT
+  DRINK
+  OTHER
+}
+
+enum ProductSize {
+  SMALL
+  NORMAL
+  LARGE
+  SET
+}
+
+enum ProductVolume {
+  HALF
+  ONE
+  ONE_POINT_TWO
+  ONE_POINT_FIVE
+  TWO
 }
 
 // Member Schema Model
@@ -39,12 +67,33 @@ model Member {
   @@map("member")
 }
 
+// Product Schema Model
+model Product {
+  id                 String            @id @default(uuid())
+  product_status     ProductStatus     @default(PAUSE)
+  product_collection ProductCollection
+  product_name       String
+  product_desc       String?
+  product_price      Float
+  product_left_count Int
+  product_size       ProductSize       @default(NORMAL)
+  product_volume     ProductVolume     @default(ONE)
+  product_images     Json
+  product_views      Int               @default(0)
+  created_at         DateTime          @default(now())
+  updated_at         DateTime          @updatedAt
+
+  @@unique([product_name, product_size, product_volume], name: "product_name_volume_size_unique")
+  @@map("product")
+}
+
+
 //Practice schema model
 model Practice {
-   id   String  @id @default(uuid())  
-   name   String?
-   student String
-   location String
+  id       String  @id @default(uuid())
+  name     String?
+  student  String
+  location String
 
-   @@map("practice")
+  @@map("practice")
 }
