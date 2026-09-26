@@ -1,1 +1,1 @@
-console.log("Frontend JavaScript");
+console.log("%c Main Frontend JavaScript", "colour : green");

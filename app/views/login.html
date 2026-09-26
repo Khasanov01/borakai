@@ -1,11 +1,12 @@
-<!DOCTYPE html>
-<html lang="en">
-<head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Borakai Admin</title>
-</head>
-<body>
-    <h1>This is Login Page</h1>
-</body>
-</html>
+{% extends "base.html" %}
+
+{% block title %}Borakai Login{% endblock title %}
+
+{% block css %}
+ <link rel="stylesheet" type="text/css" href="/static/css/login.css" />
+{% endblock css %}
+
+{% block content %} 
+<h1> This is login Page</h1>
+
+{% endblock content %} 

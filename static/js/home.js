@@ -1,0 +1,1 @@
+console.log("%c home frontend javascript", "colous: blue")
