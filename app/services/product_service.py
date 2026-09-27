@@ -13,6 +13,13 @@ class ProductService:
     """SPA"""
 
     """SSR"""
+
+    async def get_all_products(self)->list:
+        
+        products= await self.prisma.product.find_many(order={"created_at" : "asc"})
+        print("products:", products)
+        return products
+
     async def create_new_product(self, input_data, images)->dict:
          # 1. Eliminate empty images
          images = [img for img in images if img.filename and img.size > 0]

@@ -8,6 +8,11 @@
 
 {% block content %} 
 <h1> This is product Page</h1>
+<ol>
+{% for product in products %}
+<li>{{ product['product_name'] }} - {{ product['product_size'] }} - {{ product['product_price'] }} </li>
+{% endfor %}
+</ol>
 
 {% endblock content %} 
 

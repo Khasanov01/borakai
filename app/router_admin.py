@@ -47,6 +47,10 @@ router_admin.add_api_route(
 
 #PRODUCT MVC
 router_admin.add_api_route(
+    "/product/all", product_controller.get_all_products, methods=["GET"], response_class= Response
+)
+
+router_admin.add_api_route(
     "/product/create", product_controller.create_new_product, methods=["POST"], response_class= Response
 )
 

@@ -21,6 +21,21 @@ class ProductController:
 
     """SSR"""
     @verify_authorization
+    async def get_all_products(
+        self, request : Request, response : Response, db: Prisma= Depends(get_prisma),
+    )->Response:
+        LOGGER.info("get_all_products", tag="GET")
+
+        product_service=ProductService(db)
+        products= await product_service.get_all_products()
+        return self.templates.TemplateResponse(
+            request=request, 
+            context={"products":products}, 
+            name="product.html",
+            status_code=status.HTTP_200_OK
+        )
+
+    @verify_authorization
     async def create_new_product(
             self, request : Request, response : Response, db: Prisma= Depends(get_prisma),
              product_name : str= Form(...), product_desc: str=Form(...),
