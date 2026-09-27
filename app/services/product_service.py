@@ -1,6 +1,7 @@
 from fastapi import HTTPException, status
 from prisma import Prisma
 import json
+import asyncio
 from libs.utils import DETAIL, UPLOADER
 from prisma.enums import ProductCollection
 
@@ -15,14 +16,15 @@ class ProductService:
     async def create_new_product(self, input_data, images)->dict:
          # 1. Eliminate empty images
          images = [img for img in images if img.filename and img.size > 0]
-         if len[images]==0:
+         if len(images)==0:
               raise HTTPException(
                    status_code=status.HTTP_400_BAD_REQUEST, 
                    detail = DETAIL.FILE_NOT_PROVIDED
               )
          
          # 2. Upload images
-         paths=[await UPLOADER(img, "products") for img in images]
+         paths = await asyncio.gather(*( UPLOADER(img, "products") for img in images))
+         #paths=[await UPLOADER(img, "products") for img in images]
          input_data["product_images"] = json.dumps(paths)
 
          # 3. Share product input
@@ -37,7 +39,7 @@ class ProductService:
          response = await self.prisma.product.create(data=input_data)
          if not response:
               raise HTTPException(
-                   statuse_code=status.HTTP_400_BAD_REQUEST,
+                   status_code=status.HTTP_400_BAD_REQUEST,
                    detail=DETAIL.CREATE_FAILED
               )
          new_product= dict(response)

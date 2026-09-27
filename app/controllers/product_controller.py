@@ -5,8 +5,11 @@ from prisma import Prisma
 from prisma.enums import ProductSize, ProductVolume, ProductCollection
 from app.services.product_service import ProductService
 from app.prisma.client import get_prisma
+from libs.middleware.authorization import verify_authorization
 from libs.utils.custom_log import LOGGER
 from typing import List
+
+from libs.utils.error_handler import DETAIL
 
 
 # Product Controller
@@ -17,29 +20,35 @@ class ProductController:
     """SPA"""
 
     """SSR"""
-
+    @verify_authorization
     async def create_new_product(
             self, request : Request, response : Response, db: Prisma= Depends(get_prisma),
              product_name : str= Form(...), product_desc: str=Form(...),
              product_price: float=Form(...), product_left_count : int=Form(...),
              product_size: ProductSize=Form(None), product_volume: ProductVolume=Form(None),
              product_collection: ProductCollection=Form(...),
-             images: List[UploadFile] =Form(...)
+             images: List[UploadFile] =File(...)
     )-> Response:
-        LOGGER.info("create_new_product", tag="POST")
+       try:
+            LOGGER.info("create_new_product", tag="POST")
         
-        input_data = {
-            "product_name": product_name, "product_desc": product_desc,
-            "product_price": product_price, "product_left_count": product_left_count,
-            "product_size": product_size, "product_volume": product_volume,
-            "product_collection": product_collection
-        }
-        print("input_data", input_data)
+            input_data = {
+                "product_name": product_name, "product_desc": product_desc,
+                "product_price": product_price, "product_left_count": product_left_count,
+                "product_size": product_size, "product_volume": product_volume,
+                "product_collection": product_collection
+             }
+            print("input_data", input_data)
 
-        product_service=ProductService(db)
-        await product_service.create_new_product(input_data, images)
+            product_service=ProductService(db)
+            product_service.create_new_product(input_data, images)
 
-        return HTMLResponse(
+            return HTMLResponse(
             content="""<script>alert("Successful Creation")</script>"""
-        )   
+           )
+       except Exception as err:
+           print("create_new_product, error:", err) 
+           return HTMLResponse(
+               content=f"""<script>alert("{DETAIL.CREATE_FAILED}")</script>"""
+           )
               
