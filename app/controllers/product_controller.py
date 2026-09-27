@@ -5,6 +5,7 @@ from prisma import Prisma
 from prisma.enums import ProductSize, ProductVolume, ProductCollection
 from app.services.product_service import ProductService
 from app.prisma.client import get_prisma
+from libs.dto.product import UpdateChosenProductDto
 from libs.middleware.authorization import verify_authorization
 from libs.utils.custom_log import LOGGER
 from typing import List
@@ -68,3 +69,17 @@ class ProductController:
                content=f"""<script>alert("{DETAIL.CREATE_FAILED}")</script>"""
            )
               
+
+    @verify_authorization
+    async def update_chosen_product(
+         self, request : Request, response : Response, db: Prisma= Depends(get_prisma),
+         payload: UpdateChosenProductDto = UpdateChosenProductDto
+    )->dict:
+        LOGGER.info("update_chosen_product", tag="POST")
+        
+        input_data=payload.model_dump(exclude_unset=True, exclude_none=True)
+
+        product_service=ProductService(db)
+        result= await product_service.update_chosen_product(input_data)
+        return {"status": "success", "result": result}
+ 

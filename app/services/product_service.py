@@ -2,6 +2,7 @@ from fastapi import HTTPException, status
 from prisma import Prisma
 import json
 import asyncio
+from libs.config import ADMIN_ALLOWED_PRODUCT_UPTADE_FIELDS
 from libs.utils import DETAIL, UPLOADER
 from prisma.enums import ProductCollection
 
@@ -21,6 +22,7 @@ class ProductService:
         return products
 
     async def create_new_product(self, input_data, images)->dict:
+         
          # 1. Eliminate empty images
          images = [img for img in images if img.filename and img.size > 0]
          if len(images)==0:
@@ -54,3 +56,28 @@ class ProductService:
          #print("new_product", new_product)
 
          return new_product
+    
+    async def update_chosen_product(self, input_data)->dict:
+         product_id= input_data.get("id")
+
+         # 1. Validate allowed product fields
+         update_data={
+              key: value for key, value in input_data.items()
+              if key in ADMIN_ALLOWED_PRODUCT_UPTADE_FIELDS
+              and value is not None
+         }
+         # 2. Update products
+         response = await self.prisma.product.update(
+              where={"id":product_id},
+              data=update_data
+         )
+
+         if not response:
+              raise HTTPException(
+                   status_code=status.HTTP_304_NOT_MODIFIED,
+                   detail=DETAIL.UPDATE_FAILED
+              )
+         updated_product=dict(response)
+
+         return updated_product
+         

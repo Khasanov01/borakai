@@ -54,6 +54,10 @@ router_admin.add_api_route(
     "/product/create", product_controller.create_new_product, methods=["POST"], response_class= Response
 )
 
+router_admin.add_api_route(
+    "/product/edit", product_controller.update_chosen_product, methods=["POST"], response_model=dict
+)
+
 """
 Response (Rest API): JSONResponse, PydanticDTO
 Response (Traditional API): HTMLResponse, TemplateResponse, RedirectResponse
