@@ -23,8 +23,8 @@ Develop AI Python Fullstack Borakai Project
 - SPA login & signup api and EJS Frontend Standards
 - create prisma product schema model(MVC)
 - Build product MVC and develop create_new_product api
-- Product: develop update_chosen_product api
 - Product: develop get_all_products api
+- Product: develop update_chosen_product api
 - User: develop get_users api
 - User: develop update-chosen_user api
 - Integrate admin frontend source

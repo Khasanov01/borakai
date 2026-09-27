@@ -41,7 +41,7 @@ class ProductController:
             print("input_data", input_data)
 
             product_service=ProductService(db)
-            product_service.create_new_product(input_data, images)
+            await product_service.create_new_product(input_data, images)
 
             return HTMLResponse(
             content="""<script>alert("Successful Creation")</script>"""
