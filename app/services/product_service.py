@@ -33,6 +33,7 @@ class ProductService:
          paths = await asyncio.gather(*( UPLOADER(img, "products") for img in images))
          #paths=[await UPLOADER(img, "products") for img in images]
          input_data["product_images"] = json.dumps(paths)
+         print("paths", paths)
 
          # 3. Share product input
          if input_data.get("product_collection") != ProductCollection.DRINK:

@@ -59,7 +59,8 @@ class ProductController:
             await product_service.create_new_product(input_data, images)
 
             return HTMLResponse(
-            content="""<script>alert("Successful Creation")</script>"""
+            content="""<script>alert("Successful Creation");
+            window.location.replace('/admin/product/all');</script>"""
            )
        except Exception as err:
            print("create_new_product, error:", err) 
