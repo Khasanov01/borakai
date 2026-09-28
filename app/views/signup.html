@@ -1,16 +1,103 @@
-{% extends "base.html" %}
+{% extends "base.html" %} {% block css %}
+<link rel="stylesheet" type="text/css" href="/static/css/signup.css" />
+{% endblock css %} {% block content %}
+<div class="signup-container">
+  <form>
+    <div class="signup-frame" style="width: 650px">
+      <div class="signup-top">
+        <span>Signup</span>
+        <div>Go back <a href="/admin" style="color: #6440fb">Home</a></div>
+        <p>
+          Already signed up?
+          <a href="/admin/login" style="color: #6440fb">Login</a>
+        </p>
+      </div>
 
-{% block title %}Borakai Signup{% endblock title %}
+      <div class="sign-input-frame" style="justify-content: space-between">
+        <div class="sign-up-frame">
+          <label>Restaurant *</label>
+          <input
+            type="text"
+            name="member_nick"
+            class="member-nick"
+            placeholder="Username"
+            value=""
+          />
+        </div>
+        <div class="sign-up-frame">
+          <label>Phone *</label>
+          <input
+            type="text"
+            name="member_phone"
+            class="member-phone"
+            placeholder="Phone"
+            value=""
+          />
+        </div>
+      </div>
+      <div class="sign-input-frame" style="justify-content: space-between">
+        <div class="sign-up-frame">
+          <label>Password *</label>
+          <input
+            type="password"
+            name="member_password"
+            class="member-password"
+            placeholder="Password"
+            value=""
+          />
+        </div>
+        <div class="sign-up-frame">
+          <label>Repeat password *</label>
+          <input
+            type="password"
+            name="confirm_password"
+            class="confirm-password"
+            placeholder="Repeat password"
+            value=""
+          />
+        </div>
+      </div>
 
-{% block css %}
- <link rel="stylesheet" type="text/css" href="/static/css/signup.css" />
-{% endblock css %}
+      <div class="signup-input-frame">
+        <div class="media-frame">
+          <img class="upload-img-frame" src="/static/img/default.jpeg" />
+          <div class="upload-container">
+            <span class="media-text">Product image</span>
+            <div
+              class="file-box bs3-primary preview-image"
+              style="margin-top: 25px; display: flex"
+            >
+              <input
+                class="upload-name"
+                value="Choose image"
+                disabled="disabled"
+              />
+              <label for="input-file" class="file-input-label"
+                >Upload Image</label
+              >
+              <input
+                type="file"
+                id="input-file"
+                class="form-control-file member-image"
+                name="image"
+                onchange="return previewRestaurantImageHandler()"
+              />
+            </div>
+            <p class="thumbnail-desc">
+              Please upload restaurant image.<br />
+              Attention only:.jpg, .jpeg, or .png. <br />
+              formats allowed!
+            </p>
+          </div>
+        </div>
+      </div>
 
-{% block content %} 
-<h1> This is signup Page</h1>
+      <input name="member_type" value="RESTAURANT" hidden />
 
-{% endblock content %} 
-
-{% block script %}
+      <button class="signup-btn btn" name="signup" type="submit">Signup</button>
+    </div>
+  </form>
+</div>
+{% endblock content %} {% block script %}
 <script type="text/javascript" src="/static/js/signup.js"></script>
 {% endblock script %}
