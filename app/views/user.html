@@ -9,6 +9,12 @@
 {% block content %} 
 <h1> This is User Page</h1>
 
+<ol>
+{% for user in users %}
+<li>{{ user['member_nick'] }} </li>
+{% endfor %}
+</ol>
+
 {% endblock content %} 
 
 {% block script %}

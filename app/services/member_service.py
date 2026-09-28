@@ -80,5 +80,8 @@ class MemberService:
           
 
      async def get_users(self)-> list:
-          users= await self.prisma.member.find_many(where={})
+          users= await self.prisma.member.find_many(
+               where={"member_type": MemberType.USER},
+               order={"created_at":"asc"}
+          )
           return users

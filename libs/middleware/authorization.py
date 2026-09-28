@@ -11,7 +11,7 @@ def verify_authorization(method):
         LOGGER.info("===== VERIFY AUTHORIZATION=====")
 
         print("sessionAuth", request.session)
-        member = request.session.get("sessionAuth")
+        member = request.session.get("restaurant")
         if member and member.get("member_type") == MemberType.RESTAURANT:
             print(f"[AUTH] Restaurant {member.get('member_nick')}")
             return await method(self, request, **kwargs)

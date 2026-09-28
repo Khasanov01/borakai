@@ -125,7 +125,8 @@ class RestaurantController:
                self, request : Request, response : Response, db: Prisma = Depends(get_prisma)
                          )-> Response:
           LOGGER.info("get_users", tag="GET")
-
+          
+          member = request.session.get("restaurant")
           member_service=MemberService(db)
           users = await member_service.get_users()
           print("users", users)
