@@ -38,7 +38,7 @@ router_admin.add_api_route(
 router_admin.add_api_route(
     "/user/all", restaurant_controller.get_users, methods=["GET"], response_class=Response)
 router_admin.add_api_route(
-    "/user/edit", restaurant_controller, methods=["POST"], response_model=dict
+    "/user/edit", restaurant_controller.update_chosen_user, methods=["POST"], response_model=dict
 )
 #PRODUCT MVC
 router_admin.add_api_route(

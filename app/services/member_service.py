@@ -1,4 +1,5 @@
 from fastapi import HTTPException, status
+from libs.config import ADMIN_ALLOWED_MEMBER_UPDATE_FIELDS
 from libs.utils import DETAIL, UPLOADER
 from prisma.enums import MemberType
 from prisma import Prisma
@@ -85,3 +86,28 @@ class MemberService:
                order={"created_at":"asc"}
           )
           return users
+     
+     async def update_chosen_user(self, input_data)->dict:
+          user_id=input_data.get("id")
+
+          # 1. Check admin update permission
+          input_data={
+               key: value for key, value in input_data.items()
+               if key in ADMIN_ALLOWED_MEMBER_UPDATE_FIELDS
+               and value is not None
+          }
+
+          # 2. Update member info
+          response = await self.prisma.member.update(
+               where={"id":user_id},
+               data=input_data
+          )
+          if not response:
+               raise HTTPException(
+                    status_code=status.HTTP_304_NOT_MODIFIED,
+                    detail=DETAIL.UPDATE_FAILED
+               )
+          updated_user=dict(response)
+
+          print("result:", updated_user)
+          return updated_user

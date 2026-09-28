@@ -72,8 +72,9 @@ class ProductController:
 
     @verify_authorization
     async def update_chosen_product(
-         self, request : Request, response : Response, db: Prisma= Depends(get_prisma),
-         payload: UpdateChosenProductDto = UpdateChosenProductDto
+         self, request : Request, response : Response,
+         payload: UpdateChosenProductDto,
+          db: Prisma= Depends(get_prisma),
     )->dict:
         LOGGER.info("update_chosen_product", tag="POST")
         

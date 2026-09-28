@@ -6,6 +6,7 @@ from prisma import Prisma
 from prisma.enums import MemberType
 from app.prisma.client import get_prisma
 from app.services.member_service import MemberService
+from libs.dto.member import UpdateChosenUserDto
 from libs.middleware.authorization import verify_authorization
 from libs.utils import LOGGER
 # RESTAURANT CONTROLLER
@@ -120,7 +121,6 @@ class RestaurantController:
            return HTMLResponse(f"""<script>alert('{restaurant["member_nick"]}')</script>""")
 
      @verify_authorization            
-
      async def get_users(
                self, request : Request, response : Response, db: Prisma = Depends(get_prisma)
                          )-> Response:
@@ -135,4 +135,21 @@ class RestaurantController:
                request=request, 
                name="users.html",
                  context={"users": users}, 
-                 status_code=status.HTTP_200_OK )
+                 status_code=status.HTTP_200_OK 
+               )
+     
+     @verify_authorization
+     async def update_chosen_user(
+               self, request : Request, response : Response,
+               payload: UpdateChosenUserDto,
+               db: Prisma = Depends(get_prisma),
+                )-> dict:
+                   LOGGER.info("update_chosen_user", tag="POST")
+                   input_data=payload.model_dump(exclude_unset=True, exclude_none=True)
+                   print("input_data", input_data)
+
+                   member_service=MemberService(db)
+                   result= await member_service.update_chosen_user(input_data)
+                   
+                   response.status_code=status.HTTP_200_OK
+                   return {"status": "success", "result": result}

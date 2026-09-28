@@ -7,3 +7,8 @@ ADMIN_ALLOWED_PRODUCT_UPTADE_FIELDS={
     "product_price",
     
 }
+
+ADMIN_ALLOWED_MEMBER_UPDATE_FIELDS={
+    "member_points",
+    "member_status"
+}
