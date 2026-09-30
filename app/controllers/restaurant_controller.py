@@ -1,4 +1,4 @@
-from fastapi import status, Request, Response, Depends, Form, UploadFile, File
+from fastapi import HTTPException, status, Request, Response, Depends, Form, UploadFile, File
 from fastapi.templating import Jinja2Templates
 from fastapi.responses import HTMLResponse
 from fastapi.encoders import jsonable_encoder
@@ -9,6 +9,7 @@ from app.services.member_service import MemberService
 from libs.dto.member import UpdateChosenUserDto
 from libs.middleware.authorization import verify_authorization
 from libs.utils import LOGGER
+from libs.utils.error_handler import DETAIL
 # RESTAURANT CONTROLLER
 
 class RestaurantController:
@@ -18,10 +19,13 @@ class RestaurantController:
      
      def go_home(self, request:Request, response : Response):
           LOGGER.info("go_home", tag="GET")
+          restaurant=request.session.get("restaurant")
           return self.templates.TemplateResponse(
                request=request, 
                name="home.html",
-                 status_code=status.HTTP_200_OK)
+               context={"restaurant" : restaurant},
+               status_code=status.HTTP_200_OK
+          )
      
      def get_signup(self, request:Request, response : Response):
           LOGGER.info("get_signup", tag="GET")
@@ -80,11 +84,8 @@ class RestaurantController:
                     try:
                          LOGGER.info("process_login", tag="POST")
                          
-                         
-
                          input_data=(member_nick, member_password)
                          print("input-data", input_data)
-
                          
                          member_service=MemberService(db)
                          result = await member_service.process_login(input_data)

@@ -1,7 +1,7 @@
 {% extends "base.html" %} {% block css %}
 <link rel="stylesheet" type="text/css" href="/static/css/login.css" />
 {% endblock css %} {% block content %}
-<form class="login-container">
+<form class="login-container"   action="/admin/login" method="POST">
   <div class="login-frame">
     <div class="login-top">
       <span>Enter</span>
@@ -22,18 +22,18 @@
           value=""
           required
         />
-      </div>
-      <div class="login-input-container">
-        <label>Password *</label>
-        <input
-          type="password"
-          name="member_password"
-          class="member-password"
-          placeholder="Password"
-          value=""
-          required
-        />
-      </div>
+      <div>
+                    <div class="login-input-container">
+                <label>Password *</label>
+                <input
+                    type="password"
+                    name="member_password"
+                    class="member-password"
+                    placeholder="Password"
+                    value=""
+                    required
+                />
+            </div>
     </div>
     <button class="login-btn btn" type="submit">Login</button>
   </div>
