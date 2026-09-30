@@ -2,7 +2,8 @@
 <link rel="stylesheet" type="text/css" href="/static/css/signup.css" />
 {% endblock css %} {% block content %}
 <div class="signup-container">
-  <form>
+  <form
+    onsubmit="return ValidateSignupForm()" action="/admin/signup" method="POST">
     <div class="signup-frame" style="width: 650px">
       <div class="signup-top">
         <span>Signup</span>
@@ -98,6 +99,7 @@
     </div>
   </form>
 </div>
+
 {% endblock content %} {% block script %}
 <script type="text/javascript" src="/static/js/signup.js"></script>
 {% endblock script %}
