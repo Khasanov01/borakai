@@ -3,7 +3,11 @@
 {% endblock css %} {% block content %}
 <div class="signup-container">
   <form
-    onsubmit="return ValidateSignupForm()" action="/admin/signup" method="POST">
+    onsubmit="return ValidateSignupForm()"
+    action="/admin/signup" 
+    method="POST"
+    enctype="multipart/form-data"
+    >
     <div class="signup-frame" style="width: 650px">
       <div class="signup-top">
         <span>Signup</span>
@@ -32,6 +36,7 @@
             name="member_phone"
             class="member-phone"
             placeholder="Phone"
+            autocomplete="off"
             value=""
           />
         </div>
@@ -44,6 +49,7 @@
             name="member_password"
             class="member-password"
             placeholder="Password"
+            autocomplete="new-password"
             value=""
           />
         </div>
@@ -54,6 +60,7 @@
             name="confirm_password"
             class="confirm-password"
             placeholder="Repeat password"
+            autocomplete="off"
             value=""
           />
         </div>
