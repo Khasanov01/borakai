@@ -127,7 +127,7 @@ class RestaurantController:
                          )-> Response:
           LOGGER.info("get_users", tag="GET")
           
-          member = request.session.get("restaurant")
+          restaurant = request.session.get("restaurant")
           member_service=MemberService(db)
           users = await member_service.get_users()
           print("users", users)
@@ -135,7 +135,7 @@ class RestaurantController:
           return self.templates.TemplateResponse(
                request=request, 
                name="users.html",
-                 context={"users": users}, 
+                 context={"users": users, "restaurant": restaurant}, 
                  status_code=status.HTTP_200_OK 
                )
      

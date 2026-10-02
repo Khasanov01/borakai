@@ -39,7 +39,20 @@ css %}
               <th scope="col">Status</th>
             </tr>
           </thead>
-          {# HARD CODING #}
+          {% for user in users %}
+          <tbody style="background: white">
+            <td>{{ loop.index }}</td>
+            <td>{{ user.member_nick }}</td>
+            <td>{{ user.member_phone }}</td>
+            <td style="width: 13%">
+              <select class="spec-select member-status" id="{{ user.id }}">
+                <option value="ACTIVE" {% if user.member_status == 'ACTIVE' %} selected {% endif %}>ACTIVE</option>
+                <option value="BLOCK" {% if user.member_status == 'BLOCK' %} selected {% endif %}>BLOCK</option>
+                <option value="DELETE" {% if user.member_status == 'DELETE' %} selected {% endif %}>DELETE</option>
+              </select>
+            </td>
+          </tbody>
+          {% endfor %}
           <tbody style="background: white">
             <td>1</td>
             <td>Justin</td>
