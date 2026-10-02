@@ -3,6 +3,7 @@ console.log("%c signup.js loaded", "color: blue");
 function previewRestaurantImageHandler(){
     const file= $(".member-image").get(0)?.files[0];
     console.log("files:", file);
+    
     const validImageTypes=["image/jpg", "image/jpeg", "image/png"];
     const isValid=validImageTypes.includes(file?.type);
     if(isValid){
