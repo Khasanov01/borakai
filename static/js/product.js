@@ -22,7 +22,28 @@ $(function(){
   $("#cancel-button").on("click", ()=>{
       $(".dish-container").slideToggle(100);
       $("#process-btn").css("display", "flex");
-  })
+  });
+
+  $(".new-product-status").on("change", async function(e) {
+    try{
+    
+      const targetId=e.target.id;
+      const newStatus=$(`#${targetId}.new-product-status`).val();
+
+      const response=await axios.post("/admin/product/edit", {
+        id: targetId,
+        product_status: newStatus,
+      });
+
+      console.log("axiosResponse", response);
+      const {status, result}=response.data;
+      console.log("update-chosen-product:", result);
+
+      $(".new-product-status").blur();
+    } catch(err){
+      console.log("update-chosen-product, Error:", err);
+    }
+  });
 });
 
 
