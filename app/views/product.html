@@ -41,37 +41,33 @@
               <th scope="col">Status</th>
             </tr>
           </thead>
-          {# HARD CODING #}
+          
+          {% for product in products %}
           <tbody style="background: white">
-            <td>1</td>
-            <td>Steak</td>
-            <td>DISH</td>
-            <td>NORMAL</td>
-            <td>14</td>
-            <td>10</td>
+            <td>{{ loop.index }}</td>
+            <td>{{ product.product_name }}</td>
+            <td>{{ product.product_collection }}</td>
+            <td>{% if product.product_collection == 'DRINK' %}
+              {{ product_volume }}
+              {% else %}
+              {{ product.product_size }}
+              {% endif %}
+            </td>
+            <td>{{ product.product_price }}</td>
+            <td>{{ product.product_left_count }}</td>
             <td>
-              <select class="spec-select new-product-status">
-                <option value="PAUSE" selected>PAUSE</option>
-                <option value="PROCESS">PROCESS</option>
-                <option value="DELETE">DELETE</option>
+              <select class="spec-select new-product-status"
+               id="{{ product.id }}"
+              >
+                <option value="PAUSE" {% if product.product_status == 'PAUSE' %} selected {% endif %} >PAUSE</option>
+                <option value="PROCESS" {% if product.product_status == 'PROCESS' %} selected {% endif %}>PROCESS</option>
+                <option value="DELETE" {% if product.product_status == 'DELETE' %} selected {% endif %}>DELETE</option>
               </select>
             </td>
           </tbody>
-          <tbody style="background: white">
-            <td>2</td>
-            <td>Kebab</td>
-            <td>DISH</td>
-            <td>LARGE</td>
-            <td>17</td>
-            <td>50</td>
-            <td>
-              <select class="spec-select new-product-status">
-                <option value="PAUSE">PAUSE</option>
-                <option value="PROCESS" selected>PROCESS</option>
-                <option value="DELETE">DELETE</option>
-              </select>
-            </td>
-          </tbody>
+          {% endfor %}
+          
+          
         </table>
         <div
           class="long-input"
