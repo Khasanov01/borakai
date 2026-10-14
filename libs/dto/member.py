@@ -24,7 +24,7 @@ class MemberDto(BaseModel):
     member_phone:str
     member_points:int
     member_image: str | None=None
-    member_adress: str | None=None
+    member_address: str | None=None
     member_desc: str | None=None
     created_at: datetime
     updated_at: datetime

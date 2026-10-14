@@ -11,6 +11,7 @@ import os
 import logging
 
 from libs.config import AUTH_TIMER
+from libs.utils.error_handler import register_exception_handlers
 
 
 load_dotenv()
@@ -61,6 +62,8 @@ app.add_middleware(
      allow_methods=["*"],
      allow_headers=["*"],
 )
+#PRISMA EXCEPTION HANDLER
+register_exception_handlers(app)
 # (3) ROUTER
 app.include_router(router_admin)    #BSSR(JTE)
 app.include_router(router)       #SPA(REACT)

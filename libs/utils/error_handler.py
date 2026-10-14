@@ -1,5 +1,7 @@
 from enum import StrEnum
-
+from prisma import errors as prisma_errors
+from fastapi import FastAPI, Request, status
+from fastapi.responses import JSONResponse
 
 class DETAIL(StrEnum):
     SOMETHING_WENT_WRONG = "Something went wrong!"
@@ -16,3 +18,18 @@ class DETAIL(StrEnum):
     WRONG_PASSWORD = "Wrong password, please try again!"
     NOT_AUTHENTICATED = "You are not authenticated, Please login first!"
     FORBIDDEN = "Unauthorized: You do not have permission!"
+
+
+""" General Prisma Error Handling """
+
+async def prisma_error_handler(request:Request, exc: prisma_errors.PrismaError)->JSONResponse:
+    print("prisma error", exc)
+    return JSONResponse(
+        status_code=status.HTTP_422_UNPROCESSABLE_CONTENT, 
+        content={"detail": f"Prisma error:{str(exc)}"}
+    )
+
+
+def register_exception_handlers(app: FastAPI)->None:
+    """ REGISTER PRISMA HANDLERS """
+    app.add_exception_handler(prisma_errors.PrismaError, prisma_error_handler)

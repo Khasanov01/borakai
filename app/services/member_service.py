@@ -15,7 +15,7 @@ class MemberService:
      async def signup(self, input_data)-> MemberDto:
          #(1) Hash Password
          password=input_data.get("member_password")
-         salt=bcrypt.gensalt
+         salt=bcrypt.gensalt()
          hashed_password=bcrypt.hashpw(password.encode(), salt).decode()
          print(hashed_password)
 
@@ -24,7 +24,7 @@ class MemberService:
               data={
                 "member_nick": input_data["member_nick"],
                 "member_phone": input_data["member_phone"],
-                "member-password": hashed_password
+                "member_password": hashed_password
               }
          )
          member_data=dict(response)
