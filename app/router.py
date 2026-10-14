@@ -15,7 +15,7 @@ router.add_api_route(
 )
 
 router.add_api_route(
-    "/member/login", member_controller.login, methods=["POST"], response_model=dict
+    "/member/login", member_controller.login, methods=["POST"], response_model=MemberDto
 )
 
 router.add_api_route(

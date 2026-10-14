@@ -2,7 +2,7 @@ from fastapi import HTTPException, status
 from libs.config import ADMIN_ALLOWED_MEMBER_UPDATE_FIELDS
 from libs.dto.member import MemberDto
 from libs.utils import DETAIL, UPLOADER
-from prisma.enums import MemberType
+from prisma.enums import MemberType, MemberStatus
 from prisma import Prisma
 import bcrypt
 #  MEMBER SERVICE MODULE
@@ -30,8 +30,36 @@ class MemberService:
          member_data=dict(response)
          return member_data
 
-     async def login(self)-> dict:
-         return {"member_nick" : "david", "member_type": MemberType.USER}
+     async def login(self, input_data)-> MemberDto:
+         #(1) Check Member Existence
+         response= await self.prisma.member.find_first(
+              where={
+                   "member_nick": input_data["member_nick"],
+                   "member_status": {"not":MemberStatus.DELETE}
+              }
+         )
+         if not response:
+              raise HTTPException(
+                   status_code=status.HTTP_404_NOT_FOUND,
+                   detail=DETAIL.NO_MEMBER_NICK
+              )
+         member=dict(response)
+         #(2) Check Member Permission
+         if member.get("member_status")==MemberStatus.BLOCK:
+              raise HTTPException(
+                   statuse_code=status.HTTP_403_FORBIDDEN, detail=DETAIL.BLOCKED_USER
+              )
+              
+         #(3) Password Validation
+         password=input_data.get("member_password")
+         hashed_password=member.get("member_password")
+         is_match=bcrypt.checkpw(password.encode(), hashed_password.encode())
+         if not is_match:
+              raise HTTPException(
+                   status_code=status.HTTP_401_UNAUTHORIZED, detail=DETAIL.WRONG_PASSWORD
+              )
+
+         return member
 
      """BSSR"""
 

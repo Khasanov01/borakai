@@ -9,6 +9,11 @@ class SignupInputDto(BaseModel):
     member_phone: Annotated[str, Field(pattern=ALLOWED_PHONE_FORMAT)]
     member_password: Annotated[str, Field(min_length=5, max_length=20)]
 
+class LoginInputDto(BaseModel):
+    member_nick: Annotated[str, Field(min_length=3, max_length=20)]
+    member_password: Annotated[str, Field(min_length=5, max_length=20)]
+
+
 class UpdateChosenUserDto(BaseModel):
     id : str
     member_points: NonNegativeInt= None

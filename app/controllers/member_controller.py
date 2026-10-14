@@ -2,7 +2,7 @@ from fastapi import Depends, Request, Response, status
 from prisma import Prisma
 from app.prisma.client import get_prisma
 from app.services.member_service import MemberService
-from libs.dto.member import MemberDto, SignupInputDto
+from libs.dto.member import LoginInputDto, MemberDto, SignupInputDto
 from libs.utils.custom_log import LOGGER
 
 
@@ -20,6 +20,7 @@ class MemberController:
 
         input_data=payload.model_dump(exclude_unset=True, exclude_none=True)
         print("input data:", input_data)
+
         member_service = MemberService(db)
         member_data = await member_service.signup(input_data)
 
@@ -28,11 +29,16 @@ class MemberController:
         return member_data
 
     async def login(
-            self, request: Request, response: Response, db: Prisma = Depends(get_prisma),) -> dict:
+            self, request: Request, response: Response, db: Prisma = Depends(get_prisma),
+            payload:LoginInputDto=LoginInputDto
+        ) -> MemberDto:
         LOGGER.info("login", tag="POST")
 
+        input_data=payload.model_dump(exclude_unset=True, exclude_none=True)
+        print("input data:", input_data)
+
         member_service = MemberService(db)
-        member_data = await member_service.login()
+        member_data = await member_service.login(input_data)
 
         #build token authentication
         response.status_code = status.HTTP_200_OK
