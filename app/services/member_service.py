@@ -1,5 +1,6 @@
 from fastapi import HTTPException, status
 from libs.config import ADMIN_ALLOWED_MEMBER_UPDATE_FIELDS
+from libs.dto.member import MemberDto
 from libs.utils import DETAIL, UPLOADER
 from prisma.enums import MemberType
 from prisma import Prisma
@@ -10,8 +11,24 @@ class MemberService:
      def __init__(self, db: Prisma):
           self.prisma=db
      """SPA"""
-     async def signup(self)-> dict:
-         return {"member_nick" : "david", "member_type": MemberType.USER}
+
+     async def signup(self, input_data)-> MemberDto:
+         #(1) Hash Password
+         password=input_data.get("member_password")
+         salt=bcrypt.gensalt
+         hashed_password=bcrypt.hashpw(password.encode(), salt).decode()
+         print(hashed_password)
+
+         #(2) Create New Member
+         response=await self.prisma.member.create(
+              data={
+                "member_nick": input_data["member_nick"],
+                "member_phone": input_data["member_phone"],
+                "member-password": hashed_password
+              }
+         )
+         member_data=dict(response)
+         return member_data
 
      async def login(self)-> dict:
          return {"member_nick" : "david", "member_type": MemberType.USER}

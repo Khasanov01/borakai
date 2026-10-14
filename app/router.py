@@ -1,5 +1,6 @@
 from fastapi import APIRouter, Response
 from app.controllers.member_controller import MemberController
+from libs.dto.member import MemberDto
 
 router = APIRouter(tags=["Rest API backend"])
 member_controller=MemberController()
@@ -10,7 +11,7 @@ async def test() -> dict:
 
 # Member MVC
 router.add_api_route(
-    "/member/signup", member_controller.signup, methods=["POST"], response_model=dict
+    "/member/signup", member_controller.signup, methods=["POST"], response_model=MemberDto
 )
 
 router.add_api_route(

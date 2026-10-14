@@ -12,3 +12,5 @@ ADMIN_ALLOWED_MEMBER_UPDATE_FIELDS={
     "member_points",
     "member_status"
 }
+
+ALLOWED_PHONE_FORMAT=r"^\+?[0-9]{7,21}"
