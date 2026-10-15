@@ -1,7 +1,10 @@
 from fastapi import Depends, Request, Response, status
+from fastapi.encoders import jsonable_encoder
 from prisma import Prisma
 from app.prisma.client import get_prisma
+from app.services.auth_service import AuthService
 from app.services.member_service import MemberService
+from libs.config import AUTH_TIMER
 from libs.dto.member import LoginInputDto, MemberDto, SignupInputDto
 from libs.utils.custom_log import LOGGER
 
@@ -9,6 +12,7 @@ from libs.utils.custom_log import LOGGER
 # MEMBER CONTROLLER
 class MemberController:
     def __init__(self):
+        self.auth_service= AuthService
         pass
 
     async def signup(
@@ -39,8 +43,22 @@ class MemberController:
 
         member_service = MemberService(db)
         member_data = await member_service.login(input_data)
+        encoded_data=jsonable_encoder(member_data)
+
+        token = await self.auth_service.create_token(encoded_data)
+        member_data("accessJWT")= token
+        print("token:", token)
 
         #build token authentication
+        response.set_cookie(
+            key="accessJWT",
+            value=token,
+            httponly=False,
+            secure=False,
+            samesite="Lax",
+            max_age=AUTH_TIMER * 3600,
+            path="/"
+        )
         response.status_code = status.HTTP_200_OK
         return member_data
     

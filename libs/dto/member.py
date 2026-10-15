@@ -33,4 +33,4 @@ class MemberDto(BaseModel):
     member_desc: str | None=None
     created_at: datetime
     updated_at: datetime
-    access_token: str | None=None
+    accessJWT: str | None=None
