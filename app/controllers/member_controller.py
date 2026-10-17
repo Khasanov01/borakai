@@ -83,7 +83,16 @@ class MemberController:
         LOGGER.info("logout", tag="POST")
 
         # destroy token authentication
+        response.set_cookie(
+            key="accessJWT",
+            value="",
+            max_age=0,
+            expire="0",
+            path="/"
+        )
+        response.headers["Set-Cookie"]="accessJWT=; Path=/; Max_Age=0; Expires=0;"
         return True
+    
     @verify_authentication
     async def get_member_detail(
             self, request: Request, response: Response, db: Prisma = Depends(get_prisma),
