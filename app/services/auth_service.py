@@ -11,7 +11,7 @@ class AuthService:
     def __init__(self):
         self.secret_token=os.environ.get("TOKEN_SECRET")
         pass
-    
+    # MEMBER > TOKEN
     async def create_token(self, payload)->str:
         try:
             duration=f"{AUTH_TIMER}h"
@@ -33,3 +33,8 @@ class AuthService:
             raise HTTPException(
                 status_code=status.HTTP_401_UNAUTHORIZED, detail=DETAIL.TOKEN_CREATION_FAILED
             )
+
+    # TOKEN > MEMBER    
+    async def check_auth(self, token:str)->dict:
+        result=jwt.decode(token, self.secret_token, algorithms=['HS256'])
+        print(f"AUTH member_nick: {result['member_nick']}")

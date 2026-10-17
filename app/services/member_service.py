@@ -61,6 +61,20 @@ class MemberService:
 
          return member
 
+     async def get_member_detail(self, member_id)-> MemberDto:
+          response= await self.prisma.member.find_first(
+               where={
+                    "id": member_id,
+                    "member_status": MemberStatus.ACTIVE
+               }
+          )
+          if not response:
+               raise HTTPException(
+                    status_code=status.HTTP_404_NOT_FOUND, detail=DETAIL.NO_DATA_FOUND
+               )
+          member_data= dict(response)
+
+          return member_data
      """BSSR"""
 
      async def process_signup(self, input_data, image)-> dict:

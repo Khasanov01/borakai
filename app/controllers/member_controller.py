@@ -6,6 +6,7 @@ from app.services.auth_service import AuthService
 from app.services.member_service import MemberService
 from libs.config import AUTH_TIMER
 from libs.dto.member import LoginInputDto, MemberDto, SignupInputDto
+from libs.middleware.authentication import verify_authentication
 from libs.utils.custom_log import LOGGER
 
 
@@ -29,6 +30,21 @@ class MemberController:
         member_data = await member_service.signup(input_data)
 
         #build token authentication
+        encoded_data=jsonable_encoder(member_data)
+        token = await self.auth_service.create_token(encoded_data)
+        member_data("accessJWT")= token
+        print("token:", token)
+
+       
+        response.set_cookie(
+            key="accessJWT",
+            value=token,
+            httponly=False,
+            secure=False,
+            samesite="Lax",
+            max_age=AUTH_TIMER * 3600,
+            path="/"
+        )
         response.status_code = status.HTTP_200_OK
         return member_data
 
@@ -43,13 +59,14 @@ class MemberController:
 
         member_service = MemberService(db)
         member_data = await member_service.login(input_data)
-        encoded_data=jsonable_encoder(member_data)
 
+        #build token authentication
+        encoded_data=jsonable_encoder(member_data)
         token = await self.auth_service.create_token(encoded_data)
         member_data("accessJWT")= token
         print("token:", token)
 
-        #build token authentication
+       
         response.set_cookie(
             key="accessJWT",
             value=token,
@@ -67,3 +84,16 @@ class MemberController:
 
         # destroy token authentication
         return True
+    @verify_authentication
+    async def get_member_detail(
+            self, request: Request, response: Response, db: Prisma = Depends(get_prisma),
+    )->MemberDto:
+        LOGGER.info("get_member_detail", tag="GET")
+        member=request.state.member
+        member_id=member.get("id")
+
+        member_service=MemberService(db)
+        member_data=await member_service.get_member_detail(member_id)
+        
+        response.status_code=status.HTTP_200_OK
+        return member_data

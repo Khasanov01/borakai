@@ -22,6 +22,9 @@ router.add_api_route(
     "/member/logout", member_controller.logout, methods=["POST"], response_model=bool
 )
 
+router.add_api_route(
+    "/member/detail", member_controller.get_member_detail, methods=["GET"], response_model=MemberDto
+)
 # Product MVC
 
 # Order MVC
