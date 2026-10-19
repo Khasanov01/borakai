@@ -1,3 +1,4 @@
+from typing import List
 from fastapi import Depends, File, Form, Request, Response, UploadFile, status
 from fastapi.encoders import jsonable_encoder
 from prisma import Prisma
@@ -145,3 +146,15 @@ class MemberController:
         )
         response.status_code = status.HTTP_200_OK
         return member_data
+    
+    async def get_top_users(
+        self, request: Request, response: Response, db: Prisma = Depends(get_prisma),
+    )->List[MemberDto]:
+        LOGGER.info("get_top_users", tag="GET")
+
+        member_service=MemberService(db)
+        users =await member_service.get_top_users()
+
+        response.status_code=status.HTTP_200_OK
+
+        return users

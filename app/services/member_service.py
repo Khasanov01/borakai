@@ -1,3 +1,4 @@
+from typing import List
 from fastapi import HTTPException, status
 from libs.config import ADMIN_ALLOWED_MEMBER_UPDATE_FIELDS
 from libs.dto.member import MemberDto
@@ -95,6 +96,21 @@ class MemberService:
           member_data=dict(response)
           return member_data
 
+     async def get_top_users(self)->List[MemberDto]:
+          users = await self.prisma.member.find_many(
+               where={
+                    "member_status":MemberStatus.ACTIVE,
+                    "member_points": {
+                         "gte":1
+                    }
+               },
+               order=[
+                    {"member_points": "desc"}
+               ],
+               take=4
+          )
+
+          return users
      """BSSR"""
 
      async def process_signup(self, input_data, image)-> dict:
@@ -158,7 +174,6 @@ class MemberService:
           member_data.pop("member_password")
           return member_data
           
-
      async def get_users(self)-> list:
           users= await self.prisma.member.find_many(
                where={"member_type": MemberType.USER},

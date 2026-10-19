@@ -1,3 +1,4 @@
+from typing import List
 from fastapi import APIRouter, Response
 from app.controllers.member_controller import MemberController
 from libs.dto.member import MemberDto
@@ -30,6 +31,9 @@ router.add_api_route(
     "/member/update", member_controller.update_member, methods=["POST"], response_model=MemberDto
 )
 
+router.add_api_route(
+    "/member/top-users", member_controller.get_top_users, methods=["GET"], response_model=List[MemberDto]
+)
 # Product MVC
 
 # Order MVC
