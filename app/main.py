@@ -74,6 +74,3 @@ app.include_router(router)       #SPA(REACT)
 async def health_check() ->dict:
     return {"message":f"FastAPI {PROJECT_NAME} Backend  is running!"}
 
-@app.get("/.well-known/{path:path}")
-async def handle_well_known(path: str):
-    return Response(status_code=status.HTTP_204_NO_CONTENT)

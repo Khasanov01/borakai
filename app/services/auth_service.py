@@ -14,8 +14,7 @@ class AuthService:
     # MEMBER > TOKEN
     async def create_token(self, payload)->str:
         try:
-            duration=f"{AUTH_TIMER}h"
-            print("Token duration set to:", duration)
+            
             current_time=datetime.now(timezone.utc)
             expiration= current_time + timedelta(hours=AUTH_TIMER)
 
