@@ -1,4 +1,4 @@
-from fastapi import Depends, Request, Response, status
+from fastapi import Depends, File, Form, Request, Response, UploadFile, status
 from fastapi.encoders import jsonable_encoder
 from prisma import Prisma
 from app.prisma.client import get_prisma
@@ -105,4 +105,43 @@ class MemberController:
         member_data=await member_service.get_member_detail(member_id)
         
         response.status_code=status.HTTP_200_OK
+        return member_data
+    
+    @verify_authentication
+    async def update_member(
+            self, request: Request, response: Response, db: Prisma = Depends(get_prisma),
+            member_nick: str =Form(...), member_phone: str = Form(...),
+            member_address: str = Form(...), member_desc: str = Form(...),
+            image: UploadFile = File(None)
+    )->MemberDto:
+        LOGGER.info("update_member", tag="POST")
+
+        member=request.state.member
+        member_id=member.get("id")
+
+        input_data={
+           "member_nick": member_nick, "member_phone": member_phone,
+           "member_address": member_address, "member_desc": member_desc
+        }
+        print(input_data)
+        print(image)
+
+        member_service=MemberService(db)
+        member_data=await member_service.update_member(member_id, input_data, image)
+
+        #build token authentication
+        encoded_data=jsonable_encoder(member_data)
+        token = await self.auth_service.create_token(encoded_data)
+        member_data("accessJWT")= token
+
+        response.set_cookie(
+            key="accessJWT",
+            value=token,
+            httponly=False,
+            secure=False,
+            samesite="Lax",
+            max_age=AUTH_TIMER * 3600,
+            path="/"
+        )
+        response.status_code = status.HTTP_200_OK
         return member_data

@@ -75,6 +75,26 @@ class MemberService:
           member_data= dict(response)
 
           return member_data
+     
+     async def update_member(self, member_id, input_data, image)-> MemberDto:
+          # (1) Upload image if exist
+          if image is not None:
+               image_path=await UPLOADER(image, "members")
+               input_data["member_image"]=image_path
+
+          # (2) Update member data
+          response =await self.prisma.member.update(
+               where={"id": member_id},
+               data=input_data
+          )
+          if not response:
+               raise HTTPException(
+                    status_code=status.HTTP_304_NOT_MODIFIED, detail=DETAIL.UPDATE_FAILED
+               )
+          
+          member_data=dict(response)
+          return member_data
+
      """BSSR"""
 
      async def process_signup(self, input_data, image)-> dict:

@@ -25,6 +25,11 @@ router.add_api_route(
 router.add_api_route(
     "/member/detail", member_controller.get_member_detail, methods=["GET"], response_model=MemberDto
 )
+
+router.add_api_route(
+    "/member/update", member_controller.update_member, methods=["POST"], response_model=MemberDto
+)
+
 # Product MVC
 
 # Order MVC
