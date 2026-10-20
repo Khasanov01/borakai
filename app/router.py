@@ -1,10 +1,13 @@
 from typing import List
 from fastapi import APIRouter, Response
 from app.controllers.member_controller import MemberController
+from app.controllers.product_controller import ProductController
 from libs.dto.member import MemberDto
+from libs.dto.product import ProductDto
 
 router = APIRouter(tags=["Rest API backend"])
 member_controller=MemberController()
+product_controller = ProductController()
 
 @router.get("/test")
 async def test() -> dict:
@@ -39,5 +42,7 @@ router.add_api_route(
     "/member/restaurant", member_controller.get_restaurant, methods=["GET"], response_model=MemberDto
 )
 # Product MVC
-
+router.add_api_route(
+    "/product/all", product_controller.get_products, methods=["GET"], response_model=List[ProductDto]
+)
 # Order MVC

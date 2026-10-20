@@ -1,83 +1,105 @@
+from typing import List
 from fastapi import HTTPException, status
 from prisma import Prisma
 import json
 import asyncio
 from libs.config import ADMIN_ALLOWED_PRODUCT_UPTADE_FIELDS
+from libs.dto.product import ProductDto
 from libs.utils import DETAIL, UPLOADER
-from prisma.enums import ProductCollection
+from prisma.enums import ProductCollection, ProductStatus
 
-#Product Service Model
+# Product Service Model
+
+
 class ProductService:
-    def __init__(self, db : Prisma):
-          self.prisma= db
+    def __init__(self, db: Prisma):
+        self.prisma = db
 
     """SPA"""
 
+    async def get_products(self, inquiry) -> List[ProductDto]:
+        (page, limit, order, product_collection, search) = inquiry
+        match = {"product_status": ProductStatus.PROCESS}
+        if product_collection:
+            match["product_collection"] = product_collection
+        if search:
+            match["product_name"] = {"contains": search}
+
+        sort = [{order: "desc"}] if order != "product_price" else [
+          {"product_price": "asc"}]
+        skip = (page - 1) * limit
+
+        products =await self.prisma.product.find_many(
+          where=match,
+          order=sort,
+          skip=skip,
+          take=limit
+        )
+
+        return products
+
     """SSR"""
 
-    async def get_all_products(self)->list:
-        
-        products= await self.prisma.product.find_many(order={"created_at" : "asc"})
+    async def get_all_products(self) -> list:
+
+        products = await self.prisma.product.find_many(order={"created_at": "asc"})
         print("products:", products)
         return products
 
-    async def create_new_product(self, input_data, images)->dict:
-         
-         # 1. Eliminate empty images
-         images = [img for img in images if img.filename and img.size > 0]
-         if len(images)==0:
-              raise HTTPException(
-                   status_code=status.HTTP_400_BAD_REQUEST, 
-                   detail = DETAIL.FILE_NOT_PROVIDED
-              )
-         
-         # 2. Upload images
-         paths = await asyncio.gather(*( UPLOADER(img, "products") for img in images))
-         #paths=[await UPLOADER(img, "products") for img in images]
-         input_data["product_images"] = json.dumps(paths)
-         print("paths", paths)
+    async def create_new_product(self, input_data, images) -> dict:
 
-         # 3. Share product input
-         if input_data.get("product_collection") != ProductCollection.DRINK:
-              input_data.pop("product_volume")
-         else:
-              input_data.pop("product_size")
-              
+        # 1. Eliminate empty images
+        images = [img for img in images if img.filename and img.size > 0]
+        if len(images) == 0:
+            raise HTTPException(
+                status_code=status.HTTP_400_BAD_REQUEST,
+                detail=DETAIL.FILE_NOT_PROVIDED
+            )
 
-         
-         # 4. Create new product
-         response = await self.prisma.product.create(data=input_data)
-         if not response:
-              raise HTTPException(
-                   status_code=status.HTTP_400_BAD_REQUEST,
-                   detail=DETAIL.CREATE_FAILED
-              )
-         new_product= dict(response)
-         #print("new_product", new_product)
+        # 2. Upload images
+        paths = await asyncio.gather(*(UPLOADER(img, "products") for img in images))
+        # paths=[await UPLOADER(img, "products") for img in images]
+        input_data["product_images"] = json.dumps(paths)
+        print("paths", paths)
 
-         return new_product
-    
-    async def update_chosen_product(self, input_data)->dict:
-         product_id= input_data.get("id")
+        # 3. Share product input
+        if input_data.get("product_collection") != ProductCollection.DRINK:
+            input_data.pop("product_volume")
+        else:
+            input_data.pop("product_size")
 
-         # 1. Validate allowed product fields
-         update_data={
-              key: value for key, value in input_data.items()
-              if key in ADMIN_ALLOWED_PRODUCT_UPTADE_FIELDS
-              and value is not None
-         }
-         # 2. Update products
-         response = await self.prisma.product.update(
-              where={"id":product_id},
-              data=update_data
-         )
+        # 4. Create new product
+        response = await self.prisma.product.create(data=input_data)
+        if not response:
+            raise HTTPException(
+                status_code=status.HTTP_400_BAD_REQUEST,
+                detail=DETAIL.CREATE_FAILED
+            )
+        new_product = dict(response)
+        # print("new_product", new_product)
 
-         if not response:
-              raise HTTPException(
-                   status_code=status.HTTP_304_NOT_MODIFIED,
-                   detail=DETAIL.UPDATE_FAILED
-              )
-         updated_product=dict(response)
+        return new_product
 
-         return updated_product
-         
+    async def update_chosen_product(self, input_data) -> dict:
+        product_id = input_data.get("id")
+
+        # 1. Validate allowed product fields
+        update_data = {
+            key: value for key, value in input_data.items()
+            if key in ADMIN_ALLOWED_PRODUCT_UPTADE_FIELDS
+            and value is not None
+        }
+        # 2. Update products
+        response = await self.prisma.product.update(
+            where={"id": product_id},
+            data=update_data
+        )
+
+        if not response:
+            raise HTTPException(
+                status_code=status.HTTP_304_NOT_MODIFIED,
+                detail=DETAIL.UPDATE_FAILED
+            )
+        updated_product = dict(response)
+
+        return updated_product
