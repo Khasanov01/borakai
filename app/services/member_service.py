@@ -13,6 +13,21 @@ class MemberService:
           self.prisma=db
      """SPA"""
 
+     async def get_restaurant(self)->MemberDto:
+          response= await self.prisma.member.find_first(
+               where={
+                    "member_type":MemberType.RESTAURANT
+               }
+          )
+          if not response:
+               raise HTTPException(
+                    status_code=status.HTTP_404_NOT_FOUND,
+                    detail=DETAIL.NO_DATA_FOUND              
+               )
+          restaurant=dict(response)
+          
+          return restaurant
+
      async def signup(self, input_data)-> MemberDto:
          #(1) Hash Password
          password=input_data.get("member_password")

@@ -17,6 +17,17 @@ class MemberController:
         self.auth_service= AuthService
         pass
 
+    async def get_restaurant(
+        self, request: Request, response: Response, db: Prisma = Depends(get_prisma),
+    )->MemberDto:
+        LOGGER.info("get_restaurant", tag="GET")
+        
+        member_service=MemberService(db)
+        restaurant= await member_service.get_restaurant() 
+     
+        response.status_code=status.HTTP_200_OK
+        return restaurant
+
     async def signup(
             self, request: Request, response: Response, db: Prisma = Depends(get_prisma),
             payload:SignupInputDto=SignupInputDto
