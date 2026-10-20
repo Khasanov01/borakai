@@ -49,6 +49,12 @@ enum ProductVolume {
   TWO
 }
 
+enum ViewGroup {
+  Product
+  ARTICLE
+  MEMBER
+}
+
 // Member Schema Model
 model Member {
   id              String       @id @default(uuid())
@@ -63,6 +69,9 @@ model Member {
   member_desc     String?
   created_at      DateTime     @default(now())
   updated_at      DateTime     @updatedAt
+
+  // relations
+  views View[]
 
   @@map("member")
 }
@@ -87,6 +96,20 @@ model Product {
   @@map("product")
 }
 
+// View Schema Model
+model View{
+  id String @id @default(uuid())
+  view_group ViewGroup
+  member_id String
+  view_ref_id String
+  created_at DateTime @default(now())
+  updated_at DateTime @updatedAt
+
+  //relations
+  member Member @relation(fields:[member_id],, references: [id])
+
+  @@map("view")
+}
 
 //Practice schema model
 model Practice {
