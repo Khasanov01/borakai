@@ -37,6 +37,24 @@ class ProductService:
         )
 
         return products
+    
+    async def get_product(self, product_id)->ProductDto:
+        #(1) Check product
+        response =await self.prisma.product.find_unique(
+            where={
+                "id":product_id,
+                "product_status": ProductStatus.PROCESS
+            }
+        )
+        if not response:
+            raise HTTPException(
+                status_code=status.HTTP_404_NOT_FOUND,
+                detail=DETAIL.NO_DATA_FOUND
+            )
+        product=dict(response)
+        #(2) Organize product views process
+        
+        return product
 
     """SSR"""
 

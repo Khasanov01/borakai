@@ -41,8 +41,13 @@ router.add_api_route(
 router.add_api_route(
     "/member/restaurant", member_controller.get_restaurant, methods=["GET"], response_model=MemberDto
 )
+
 # Product MVC
 router.add_api_route(
     "/product/all", product_controller.get_products, methods=["GET"], response_model=List[ProductDto]
+)
+
+router.add_api_route(
+    "/product/{product_id}", product_controller.get_product, methods=["GET"], response_model=ProductDto
 )
 # Order MVC

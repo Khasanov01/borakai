@@ -1,4 +1,4 @@
-from fastapi import Query, status, Request, Response, Depends, Form, UploadFile, File
+from fastapi import Path, Query, status, Request, Response, Depends, Form, UploadFile, File
 from fastapi.templating import Jinja2Templates
 from fastapi.responses import HTMLResponse
 from prisma import Prisma
@@ -38,6 +38,19 @@ class ProductController:
 
         response.status_code=status.HTTP_200_OK
         return products
+
+    async def get_product(
+        self, request: Request, response: Response, db: Prisma = Depends(get_prisma),
+        product_id: str=Path(min_length=10)
+    )->ProductDto:
+        LOGGER.info("get_product", tag="GET")
+
+        print("product_id", product_id)
+        product_service=ProductService(db)
+        product= await product_service.get_product(product_id)
+
+        response.status_code=status.HTTP_200_OK
+        return product
 
     """SSR"""
     @verify_authorization
