@@ -106,7 +106,7 @@ model View{
   updated_at DateTime @updatedAt
 
   //relations
-  member Member @relation(fields:[member_id],, references: [id])
+  member Member @relation(fields:[member_id], references: [id])
 
   @@map("view")
 }
