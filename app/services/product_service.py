@@ -3,10 +3,11 @@ from fastapi import HTTPException, status
 from prisma import Prisma
 import json
 import asyncio
+from app.services.view_service import ViewService
 from libs.config import ADMIN_ALLOWED_PRODUCT_UPTADE_FIELDS
 from libs.dto.product import ProductDto
 from libs.utils import DETAIL, UPLOADER
-from prisma.enums import ProductCollection, ProductStatus
+from prisma.enums import ProductCollection, ViewGroup, ProductStatus
 
 # Product Service Model
 
@@ -14,6 +15,7 @@ from prisma.enums import ProductCollection, ProductStatus
 class ProductService:
     def __init__(self, db: Prisma):
         self.prisma = db
+        self.view_service= ViewService(db)
 
     """SPA"""
 
@@ -38,7 +40,7 @@ class ProductService:
 
         return products
     
-    async def get_product(self, product_id)->ProductDto:
+    async def get_product(self, product_id, member_id)->ProductDto:
         #(1) Check product
         response =await self.prisma.product.find_unique(
             where={
@@ -52,8 +54,24 @@ class ProductService:
                 detail=DETAIL.NO_DATA_FOUND
             )
         product=dict(response)
+
         #(2) Organize product views process
-        
+        if member_id:
+            print("case1 authenticated member")
+            view_input={
+                "member_id": member_id, "view_ref_id":product_id,
+                "view_group": ViewGroup.PRODUCT
+            }
+            view_exist= await self.view_service.check_view_existence(view_input)
+            if not view_exist:
+                print("case2: record new view")
+                await self.view_service.insert_member_view(view_input)
+                response= await self.prisma.product.update(
+                    where={"id":product_id},
+                    data={"product_views":{"increment":1}}
+                )
+                product=dict(response)
+
         return product
 
     """SSR"""

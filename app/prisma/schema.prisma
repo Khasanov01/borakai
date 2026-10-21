@@ -50,7 +50,7 @@ enum ProductVolume {
 }
 
 enum ViewGroup {
-  Product
+  PRODUCT
   ARTICLE
   MEMBER
 }
@@ -97,16 +97,16 @@ model Product {
 }
 
 // View Schema Model
-model View{
-  id String @id @default(uuid())
-  view_group ViewGroup
-  member_id String
+model View {
+  id          String    @id @default(uuid())
+  view_group  ViewGroup
+  member_id   String
   view_ref_id String
-  created_at DateTime @default(now())
-  updated_at DateTime @updatedAt
+  created_at  DateTime  @default(now())
+  updated_at  DateTime  @updatedAt
 
   //relations
-  member Member @relation(fields:[member_id], references: [id])
+  member Member @relation(fields: [member_id], references: [id])
 
   @@map("view")
 }

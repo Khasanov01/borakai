@@ -6,6 +6,7 @@ from prisma.enums import ProductSize, ProductVolume, ProductCollection
 from app.services.product_service import ProductService
 from app.prisma.client import get_prisma
 from libs.dto.product import ProductDto, UpdateChosenProductDto
+from libs.middleware.retriever import retriever
 from libs.middleware.authorization import verify_authorization
 from libs.utils.custom_log import LOGGER
 from typing import List
@@ -39,15 +40,20 @@ class ProductController:
         response.status_code=status.HTTP_200_OK
         return products
 
+    @retriever
     async def get_product(
         self, request: Request, response: Response, db: Prisma = Depends(get_prisma),
         product_id: str=Path(min_length=10)
     )->ProductDto:
         LOGGER.info("get_product", tag="GET")
 
+        member=request.state.member
+        member_id=member.get("id") if member else None
+        print("member_id: ", member_id)
+
         print("product_id", product_id)
         product_service=ProductService(db)
-        product= await product_service.get_product(product_id)
+        product= await product_service.get_product(product_id, member_id)
 
         response.status_code=status.HTTP_200_OK
         return product
