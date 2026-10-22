@@ -55,6 +55,13 @@ enum ViewGroup {
   MEMBER
 }
 
+enum OrderStatus {
+  PAUSE
+  PROCESS
+  FINISH
+  DELETE
+}
+
 // Member Schema Model
 model Member {
   id              String       @id @default(uuid())
@@ -72,6 +79,7 @@ model Member {
 
   // relations
   views View[]
+  Order Order[]
 
   @@map("member")
 }
@@ -92,6 +100,9 @@ model Product {
   created_at         DateTime          @default(now())
   updated_at         DateTime          @updatedAt
 
+  //relations
+  orderitems OrderItem[]
+
   @@unique([product_name, product_size, product_volume], name: "product_name_volume_size_unique")
   @@map("product")
 }
@@ -108,7 +119,40 @@ model View {
   //relations
   member Member @relation(fields: [member_id], references: [id])
 
+  @@index([member_id], map: "view_member_id_fkey")
   @@map("view")
+}
+
+model Order {
+  id             String      @id @default(uuid())
+  order_total    Float
+  order_delivery Float
+  order_status   OrderStatus @default(PAUSE)
+  member_id      String
+  created_at     DateTime    @default(now())
+  updated_at     DateTime    @updatedAt
+  //relations
+
+  member Member @relation(fields: [member_id], references: [id])
+
+  orderitems OrderItem[]
+
+  @@map("order")
+}
+
+model OrderItem {
+  id            String   @id @default(uuid())
+  item_quantity Int
+  item_price    Float
+  order_id      String
+  product_id    String
+
+  //relations
+  product       Product? @relation(fields: [product_id], references: [id])
+  order         Order?   @relation(fields: [order_id], references: [id])
+  
+
+  @@map("orderitem")
 }
 
 //Practice schema model
