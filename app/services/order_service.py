@@ -1,0 +1,67 @@
+
+from fastapi import HTTPException, status
+from prisma import Prisma
+
+from libs.dto.order import OrderDto
+from libs.utils import DETAIL
+
+class OrderService:
+    def __init__(self, db:Prisma):
+        self.prisma=db
+        
+    async def create_order(self, member, input_data)->OrderDto:
+        # (1) calculate delivery and order total amount
+        amount=sum(
+            item["item_price"]*item["item_quantity"] for item in input_data)
+        delivery= 5.0 if amount<100 else 0.0
+        total_amount=amount+delivery
+        
+
+        # (2) crate new order
+        response= await self.prisma.order.create(
+            data={
+                "order_total":total_amount,
+                "order_delivery": delivery,
+                "member_id": member.get("id"),
+
+            }
+        )
+        if not response:
+            raise HTTPException(
+                status_code=status.HTTP_500_INTERNAL_SERVER_ERROR,
+                detail=DETAIL.SOMETHING_WENT_WRONG
+            )
+        new_order=dict(response)
+        new_order_id=new_order.get("id")
+        print(new_order_id)
+
+        # (3) create order related items
+        item_counts=await self.record_order_items(new_order_id, input_data)
+        print("order_item count :", item_counts)
+
+        # (4) fetch order detail
+        response= await self.prisma.order.find_unique(
+            where={"id":new_order_id},
+            include={
+                "member": True,
+                "orderitems": {
+                    "include":{
+                       "product": True
+                    }
+                }
+            }
+        )
+        order_detail=dict(response)
+        return order_detail
+
+    async def record_order_items(self, new_order_id, input_data)->int:
+        order_items=[
+            {
+                "order_id": new_order_id,
+                "product_id": i.get("product_id"),
+                "item_price": i.get("item_price"),
+                "item_quantity": i.get("item_quantity"),
+            }
+            for i in input_data
+        ]
+        return await self.prisma.orderitem.create_many(data=order_items)
