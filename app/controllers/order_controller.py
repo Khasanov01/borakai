@@ -4,7 +4,7 @@ from prisma import Prisma
 from prisma.enums import OrderStatus
 from app.prisma.client import get_prisma
 from app.services.order_service import OrderService
-from libs.dto.order import NewOrderInputDto, OrderDto
+from libs.dto.order import NewOrderInputDto, OrderDto, UpdateOrderInputDto
 from libs.middleware.authentication import verify_authentication
 from libs.utils.custom_log import LOGGER
 
@@ -49,3 +49,20 @@ class OrderController:
 
         response.status_code=status.HTTP_200_OK
         return member_orders
+    
+    @verify_authentication
+    async def update_order(
+        self, request: Request, response: Response, db: Prisma = Depends(get_prisma),
+        payload: UpdateOrderInputDto=UpdateOrderInputDto
+    )->OrderDto:
+        LOGGER.info("update_order", tag="POST")
+
+        member= request.state.member
+        input_data=payload.model_dump(exclude_unset=True, exclude_none=True)
+        print("input_data", input_data)
+
+        order_service=OrderService(db)
+        updated_order =await order_service.update_order(member, input_data)
+
+        response.status_code=status.HTTP_200_OK
+        return updated_order

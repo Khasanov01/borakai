@@ -2,13 +2,15 @@
 from typing import List
 from fastapi import HTTPException, status
 from prisma import Prisma
-
+from prisma.enums import OrderStatus
+from app.services.member_service import MemberService
 from libs.dto.order import OrderDto
 from libs.utils import DETAIL
 
 class OrderService:
     def __init__(self, db:Prisma):
         self.prisma=db
+        self.member_service=MemberService(db)
         
     async def create_order(self, member, input_data)->OrderDto:
         # (1) calculate delivery and order total amount
@@ -87,3 +89,37 @@ class OrderService:
             }
         )
         return member_orders
+    
+    async def update_order(self, member, input_data)->OrderDto:
+        #(1) Update Order and retrieve detailed order
+        member_id=member.get("id")
+        response = await self.prisma.order.update(
+            where={
+                "id":input_data["order_id"],
+                "member_id":member_id
+            },
+            data={
+                "order_status": input_data["order_status"]
+            },
+            include={
+                "member": True,
+                "orderitems": {
+                    "include": {
+                        "product": True
+                    }
+                }
+            }
+        )
+        if not response:
+            raise HTTPException(
+                status_code=status.HTTP_404_NOT_FOUND,
+                detail=DETAIL.NO_DATA_FOUND
+            )
+        updated_order=dict(response)
+
+        #(2) Increament member points via processing
+        if input_data["order_status"]==OrderStatus.PROCESS:
+            point_increment= await self.member_service.add_user_point(member_id, 1)
+            print("point_increment", point_increment)
+
+        return updated_order

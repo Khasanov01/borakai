@@ -62,3 +62,7 @@ router.add_api_route(
 router.add_api_route(
     "/order/all", order_controller.get_my_orders, method=["GET"], response_model=List[OrderDto]
 )
+
+router.add_api_route(
+    "/order/update", order_controller.update_order, method=["POST"], response_model=OrderDto
+)

@@ -126,7 +126,22 @@ class MemberService:
           )
 
           return users
-     """BSSR"""
+     async def add_user_point(self, member_id, point)->bool:
+          await self.prisma.member.update(
+               where={
+                  "id": member_id,
+                  "member_type": MemberType.USER,
+                  "member_status": MemberStatus.ACTIVE
+               },
+               data={
+                    "member_points": {
+                         "increment": point
+                    }
+               }
+          )
+          return True
+    
+     """SSR"""
 
      async def process_signup(self, input_data, image)-> dict:
           #1 Check restaurant existence

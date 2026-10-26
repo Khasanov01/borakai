@@ -13,6 +13,11 @@ class NewOrderInputDto(BaseModel):
     item_price: float
     item_quantity: int
 
+class UpdateOrderInputDto(BaseModel):
+    order_id: str
+    order_status: OrderStatus=None
+    
+
 # OrderItemDto
 class OrderItemDto(BaseModel):
     id: str
