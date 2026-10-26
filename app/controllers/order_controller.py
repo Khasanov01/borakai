@@ -1,6 +1,7 @@
 from typing import List
-from fastapi import Depends, Request, Response, status
+from fastapi import Depends, Request, Response, Query, status
 from prisma import Prisma
+from prisma.enums import OrderStatus
 from app.prisma.client import get_prisma
 from app.services.order_service import OrderService
 from libs.dto.order import NewOrderInputDto, OrderDto
@@ -29,3 +30,22 @@ class OrderController:
 
         response.status_code=status.HTTP_201_CREATED
         return order_detail
+    
+    @verify_authentication
+    async def get_my_orders(
+        self, request: Request, response: Response, db: Prisma = Depends(get_prisma),
+        page: int=Query(default=1),
+        limit: int=Query(default=5),
+        order_status: OrderStatus=OrderStatus
+    )->List[OrderDto]:
+        LOGGER.info("get_my_orders", tag="GET")
+        member = request.state.member
+        
+        inquiry=(page, limit, order_status)
+        print("inquiry:", inquiry)
+
+        order_service=OrderService(db)
+        member_orders= await order_service.get_my_orders(member, inquiry)
+
+        response.status_code=status.HTTP_200_OK
+        return member_orders

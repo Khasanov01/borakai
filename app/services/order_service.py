@@ -1,4 +1,5 @@
 
+from typing import List
 from fastapi import HTTPException, status
 from prisma import Prisma
 
@@ -65,3 +66,24 @@ class OrderService:
             for i in input_data
         ]
         return await self.prisma.orderitem.create_many(data=order_items)
+    
+    async def get_my_orders(self, member, inquiry)->List[OrderDto]:
+        member_id=member.get("id")
+        (page, limit, order_status)=inquiry
+        match={"member_id": member_id, "order_status": order_status}
+
+        member_orders=await self.prisma.order.find_many(
+            where=match,
+            skip=(page-1) * limit,
+            take=limit,
+            order={"updated_at": "desc"},
+            include={
+                "member": True,
+                "orderitems": {
+                    "include":{
+                       "product": True
+                    }
+                }
+            }
+        )
+        return member_orders
