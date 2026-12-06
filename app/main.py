@@ -44,20 +44,38 @@ async def lifespan(app: FastAPI):
 # =================================================#
 
 # (1) ENTRANCE
+os.makedirs("media/products", exist_ok=True)
+os.makedirs("media/members", exist_ok=True)
 app = FastAPI(title="Borakai FastAPI", lifespan=lifespan)
 app.mount("/static", StaticFiles(directory="static"), name="static")
 app.mount("/media", StaticFiles(directory="media"), name="media")
 
 # (2) MIDDLEWARE
+IS_PRODUCTION = os.getenv("ENVIRONMENT", "development").lower() == "production"
+
+allowed_origins = [
+    "http://localhost:5173",
+    "http://localhost:3000",
+    "https://localhost:3000",
+]
+frontend_url = os.getenv("FRONTEND_URL", "").strip()
+if frontend_url:
+    for origin in frontend_url.split(","):
+        cleaned = origin.strip().rstrip("/")
+        if cleaned and cleaned not in allowed_origins:
+            allowed_origins.append(cleaned)
+
 app.add_middleware(
     SessionMiddleware,
     secret_key=os.environ.get("SESSION_SECRET", "fallback-secret-key"),
     max_age=AUTH_TIMER * 3600,
-    session_cookie="sessionAuth"
+    session_cookie="sessionAuth",
+    same_site="none" if IS_PRODUCTION else "lax",
+    https_only=IS_PRODUCTION,
 )
 app.add_middleware(
      CORSMiddleware,
-     allow_origins=["https://localhost:3000",],
+     allow_origins=allowed_origins,
      allow_credentials=True,
      allow_methods=["*"],
      allow_headers=["*"],

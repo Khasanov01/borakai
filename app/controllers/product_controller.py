@@ -25,7 +25,7 @@ class ProductController:
         self, request: Request, response: Response, db: Prisma = Depends(get_prisma),
         page: int = Query(default=1),
         limit: int = Query(default=4),
-        order: int = Query(default="created_at"),
+        order: str = Query(default="created_at"),
         product_collection: ProductCollection = None,
         search: str = None
     ) -> List[ProductDto]:

@@ -134,7 +134,7 @@ class RestaurantController:
 
           return self.templates.TemplateResponse(
                request=request, 
-               name="users.html",
+               name="user.html",
                  context={"users": users, "restaurant": restaurant}, 
                  status_code=status.HTTP_200_OK 
                )

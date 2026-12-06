@@ -1,3 +1,4 @@
+import os
 from typing import List
 from fastapi import Depends, File, Form, Request, Response, UploadFile, status
 from fastapi.encoders import jsonable_encoder
@@ -14,7 +15,7 @@ from libs.utils.custom_log import LOGGER
 # MEMBER CONTROLLER
 class MemberController:
     def __init__(self):
-        self.auth_service= AuthService
+        self.auth_service = AuthService()
         pass
 
     async def get_restaurant(
@@ -44,16 +45,17 @@ class MemberController:
         #build token authentication
         encoded_data=jsonable_encoder(member_data)
         token = await self.auth_service.create_token(encoded_data)
-        member_data("accessJWT")= token
+        member_data["accessJWT"] = token
         print("token:", token)
 
        
+        is_prod = os.getenv("ENVIRONMENT", "development").lower() == "production"
         response.set_cookie(
             key="accessJWT",
             value=token,
             httponly=False,
-            secure=False,
-            samesite="Lax",
+            secure=is_prod,
+            samesite="None" if is_prod else "Lax",
             max_age=AUTH_TIMER * 3600,
             path="/"
         )
@@ -75,16 +77,17 @@ class MemberController:
         #build token authentication
         encoded_data=jsonable_encoder(member_data)
         token = await self.auth_service.create_token(encoded_data)
-        member_data("accessJWT")= token
+        member_data["accessJWT"] = token
         print("token:", token)
 
        
+        is_prod = os.getenv("ENVIRONMENT", "development").lower() == "production"
         response.set_cookie(
             key="accessJWT",
             value=token,
             httponly=False,
-            secure=False,
-            samesite="Lax",
+            secure=is_prod,
+            samesite="None" if is_prod else "Lax",
             max_age=AUTH_TIMER * 3600,
             path="/"
         )
@@ -95,14 +98,13 @@ class MemberController:
         LOGGER.info("logout", tag="POST")
 
         # destroy token authentication
-        response.set_cookie(
+        is_prod = os.getenv("ENVIRONMENT", "development").lower() == "production"
+        response.delete_cookie(
             key="accessJWT",
-            value="",
-            max_age=0,
-            expire="0",
-            path="/"
+            path="/",
+            secure=is_prod,
+            samesite="None" if is_prod else "Lax",
         )
-        response.headers["Set-Cookie"]="accessJWT=; Path=/; Max_Age=0; Expires=0;"
         return True
     
     @verify_authentication
@@ -144,14 +146,15 @@ class MemberController:
         #build token authentication
         encoded_data=jsonable_encoder(member_data)
         token = await self.auth_service.create_token(encoded_data)
-        member_data("accessJWT")= token
+        member_data["accessJWT"] = token
 
+        is_prod = os.getenv("ENVIRONMENT", "development").lower() == "production"
         response.set_cookie(
             key="accessJWT",
             value=token,
             httponly=False,
-            secure=False,
-            samesite="Lax",
+            secure=is_prod,
+            samesite="None" if is_prod else "Lax",
             max_age=AUTH_TIMER * 3600,
             path="/"
         )

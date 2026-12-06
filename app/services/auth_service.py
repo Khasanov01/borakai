@@ -1,9 +1,12 @@
+from dotenv import load_dotenv
 from fastapi import HTTPException, status
 from libs.utils import DETAIL
 from libs.config import AUTH_TIMER
 from datetime import datetime, timedelta, timezone
 import jwt
 import os
+
+load_dotenv()
 
 # Auth Service Model
 
@@ -23,7 +26,7 @@ class AuthService:
             token = jwt.encode(jwt_payload, self.secret_token, algorithm="HS256")
             
             if isinstance(token, bytes):
-                token = token.encode("utf-8")
+                token = token.decode("utf-8")
             
             return token
         except Exception as err:
@@ -37,3 +40,4 @@ class AuthService:
     async def check_auth(self, token:str)->dict:
         result=jwt.decode(token, self.secret_token, algorithms=['HS256'])
         print(f"AUTH member_nick: {result['member_nick']}")
+        return result
