@@ -3,11 +3,13 @@ services:
     name: borakai-api
     runtime: python
     plan: free
-    buildCommand: "pip install -r requirements.txt && prisma generate --schema=app/prisma/schema.prisma"
+    buildCommand: "pip install -r requirements.txt && prisma py fetch && prisma generate --schema=app/prisma/schema.prisma"
     startCommand: "uvicorn app.main:app --host 0.0.0.0 --port $PORT"
     envVars:
       - key: PYTHON_VERSION
         value: "3.11.11"
+      - key: PRISMA_BINARY_CACHE_DIR
+        value: "/opt/render/project/src/.prisma-cache"
       - key: PROJECT_NAME
         value: "BORAKAI"
       - key: ENVIRONMENT
