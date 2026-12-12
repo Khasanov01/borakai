@@ -1,78 +1,61 @@
-# Borakai Project
+# Borakai — Backend API & Admin Panel
 
-Develop AI Python Fullstack Borakai Project
+Backend REST API and staff admin dashboard for **Borakai**, a full-stack restaurant ordering platform.
 
-# Introduction & Learning Path
-- Design Pattern: Middleware, Decorator and Dependency Injection Pattern
-- Environment Variable
+- **Live Storefront:** https://borakai-react.vercel.app
+- **Frontend Repository:** https://github.com/Khasanov01/borakai-react
 
-- Prisma ORM and Database Connection
-- Backnd Server four Sections
+## What It Does
+- **Customer REST API:** User signup/login with JWT `HttpOnly` cookies (`bcrypt` password hashing), menu browsing with search/category filtering, unique per-user product view tracking, and order creation/status updates.
+- **Staff Admin Dashboard (`/admin`):** Server-rendered admin panel (Jinja2) with session authentication for managing dishes, media uploads, customer accounts, and orders.
+- **Relational Data Layer:** MySQL database managed through Prisma Client Python with structured models for members, products, orders, order items, and views.
 
-- Build router and Member Controller(MVC)
-- Practice Router and member MVC
+## Tech Stack
+- **Backend:** Python 3.11, FastAPI, Uvicorn
+- **Database & ORM:** MySQL (Aiven Cloud), Prisma Client Python
+- **Auth & Security:** JWT (`HttpOnly` cookies), Starlette SessionMiddleware, `bcrypt`, env-driven CORS
+- **Admin UI:** Jinja2 templates + static assets
+- **Hosting:** Render (backend) + Vercel (React frontend)
 
-- Project standard integrations
-- Create Member schema models(MVC)
-
-- Develop Restaurant Signup process
-- Develop Restaurant Login process
-
-- Authentication, authorization and web server
-- Build session authorization and verify authorization
-- SPA login & signup api and EJS Frontend Standards
-- create prisma product schema model(MVC)
-- Build product MVC and develop create_new_product api
-- Product: develop get_all_products api
-- Product: develop update_chosen_product api
-- User: develop get_users api
-- User: develop update-chosen_user api
-- Integrate admin frontend source
-
-- EJS: develop login page business logic
-- EJS: develop signup page business logic
-- EJS: develop product page business logic
-- EJS: develop users page business logic
-- ...
-
-## Project Run Sources
-
-
+## Project Structure
+```text
+borakai/
+├── app/
+│   ├── controllers/      # Route handlers (member, product, order, restaurant)
+│   ├── services/         # Business logic & auth helpers
+│   ├── schemas/          # Pydantic request/response models
+│   ├── prisma/           # Prisma schema & client setup
+│   ├── router.py         # Customer API routes
+│   ├── router_admin.py   # Admin SSR routes (/admin)
+│   └── main.py           # FastAPI entry point & middleware
+├── templates/            # Admin dashboard HTML templates
+├── static/               # Admin dashboard CSS/JS assets
+└── requirements.txt
 ```
 
-conda --version
-conda env list
+## Local Setup
 
-conda create --name borakai python=3.11.0
-conda activate soil
-conda deactivate
+1. **Create environment & install dependencies**
+   ```bash
+   python -m venv .venv
+   # Windows: .venv\Scripts\activate  |  macOS/Linux: source .venv/bin/activate
+   pip install -r requirements.txt
+   ```
 
-pip install -r requirements.txt
-pip freeze > requirements.txt
-```
-- Migrate Prisma before running server
-```
-prisma generate  --schema=app/prisma/schema.prisma
+2. **Configure environment variables**
+   Copy `.env.example` to `.env` and fill in your MySQL `DATABASE_URL` and secrets:
+   ```bash
+   cp .env.example .env
+   ```
 
-for development
-prisma migrate dev  --schema=app/prisma/schema.prisma
+3. **Generate Prisma client & run migrations**
+   ```bash
+   prisma generate --schema=app/prisma/schema.prisma
+   prisma migrate deploy --schema=app/prisma/schema.prisma
+   ```
 
-for production
-prisma migrate deploy   --schema=app/prisma/schema.prisma
-```
-
-- Install and Run Project
-
-```
-pip install fastapi[all]
-pip freeze > requirements.txt
-```
-
-```
-for Development:
-fastapi dev app/main.py
-fastapi dev app/main.py --port 5000
-
-for development & production
-uvicorn app.main:app --reload
-```
+4. **Start the server**
+   ```bash
+   uvicorn app.main:app --reload --port 5000
+   ```
+   Interactive API docs will be available at `http://localhost:5000/docs`.
